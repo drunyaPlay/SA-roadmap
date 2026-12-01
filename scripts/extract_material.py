@@ -1,9 +1,13 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from html import escape
+import re
+import sys
 
 root = Path(__file__).resolve().parents[1]
-source = root / 'public/materials/source.html'
+if len(sys.argv) != 2:
+    raise SystemExit('Usage: python scripts/extract_material.py path/to/source.html')
+source = Path(sys.argv[1])
 target = root / 'public/materials/content.html'
 
 class Extractor(HTMLParser):
@@ -13,6 +17,7 @@ class Extractor(HTMLParser):
         self.active = False
         self.skip = 0
         self.parts = []
+        self.span_tags = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -36,6 +41,11 @@ class Extractor(HTMLParser):
             if key in ('href', 'src') and not (value.startswith(('./Учебный материал - master_files/', 'https://', 'http://', '#'))):
                 continue
             clean.append(f' {key}="{escape(value, quote=True)}"')
+        if tag == 'span':
+            style = attributes.get('style', '')
+            output_tag = 'strong' if re.search(r'font-weight\s*:\s*(700|bold)', style) else 'em' if 'font-style:italic' in style else 'span'
+            self.span_tags.append(output_tag)
+            tag = output_tag
         if tag in ('p', 'h1', 'h2', 'h3', 'h4', 'span', 'div', 'ol', 'ul', 'li', 'a', 'img', 'br', 'table', 'tbody', 'thead', 'tr', 'td', 'th', 'strong', 'em', 'sup', 'sub', 'hr'):
             self.parts.append(f'<{tag}{"".join(clean)}>')
 
@@ -51,12 +61,15 @@ class Extractor(HTMLParser):
             if self.depth == 0:
                 self.active = False
                 return
+        if tag == 'span' and self.span_tags:
+            tag = self.span_tags.pop()
         if tag in ('p', 'h1', 'h2', 'h3', 'h4', 'span', 'div', 'ol', 'ul', 'li', 'a', 'table', 'tbody', 'thead', 'tr', 'td', 'th', 'strong', 'em', 'sup', 'sub'):
             self.parts.append(f'</{tag}>')
 
     def handle_data(self, data):
         if self.active and not self.skip:
-            self.parts.append(escape(data))
+            clean = re.sub('[💡😀😃😄]', '', data).replace('⚠️', 'Важно: ').replace('⚠', 'Важно: ').replace('❗', 'Важно: ')
+            self.parts.append(escape(clean))
 
     def handle_entityref(self, name):
         if self.active and not self.skip:
@@ -69,5 +82,4 @@ class Extractor(HTMLParser):
 parser = Extractor()
 parser.feed(source.read_text(encoding='utf-8'))
 target.write_text(''.join(parser.parts), encoding='utf-8')
-source.unlink()
 print(f'Extracted {len(parser.parts)} fragments, {target.stat().st_size} bytes')
