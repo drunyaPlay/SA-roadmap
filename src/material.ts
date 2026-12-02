@@ -1,0 +1,47 @@
+import links from './topicLinks.json';
+
+export type Section={id:string;title:string;html:string;text:string;legacyIds:string[]};
+export type TopicLink={id:string;heading:string};
+export const topicLinks=links as Record<string,TopicLink[]>;
+export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).map(link=>link.id));
+export const focusHeading=(topic:string,id:string)=>topicLinks[topic]?.find(link=>link.id===id)?.heading||'';
+
+export function parseMaterial(html:string):Section[]{
+ const doc=new DOMParser().parseFromString('<main>'+html+'</main>','text/html');
+ doc.querySelectorAll('img').forEach(img=>{
+  const src=img.getAttribute('src');
+  if(src?.startsWith('./'))img.src='/materials/'+src.slice(2);
+  img.loading='lazy';
+ });
+ doc.querySelectorAll('a[href^="http"]').forEach(a=>{a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')});
+ doc.querySelectorAll('p').forEach(p=>{
+  const text=p.textContent?.trim()||'';
+  if(!text&&p.querySelectorAll('img').length===0)p.remove();
+  else if(/^(важно|пример|определение|запомни|итог|ответ)\s*[:：]/i.test(text))p.classList.add('note-paragraph');
+ });
+ doc.querySelectorAll('table').forEach(table=>{
+  const first=table.querySelector('tr');
+  first?.querySelectorAll('td').forEach(td=>{const th=doc.createElement('th');th.scope='col';th.innerHTML=td.innerHTML;td.replaceWith(th)});
+  const wrap=doc.createElement('div');wrap.className='table-scroll';wrap.tabIndex=0;
+  wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Таблица с горизонтальной прокруткой');
+  table.replaceWith(wrap);wrap.append(table);
+ });
+ const nodes=Array.from(doc.querySelectorAll('main h1,main h2,main h3,main h4'));
+ const chapters:Section[]=[];let chapter:Section|null=null;
+ nodes.forEach((h,i)=>{
+  const title=(h.textContent||'').trim();let body='',node=h.nextSibling;
+  while(node&&!(node.nodeType===1&&/^H[1-4]$/.test((node as Element).tagName))){
+   body+=(node as Element).outerHTML||node.textContent||'';node=node.nextSibling;
+  }
+  if((h.tagName==='H1'||h.tagName==='H2')&&title){
+   if(chapter)chapters.push(chapter);
+   chapter={id:'s'+i,title,html:body,text:'',legacyIds:['s'+i]};
+  }else if(chapter){
+   chapter.legacyIds.push('s'+i);
+   chapter.html+=(title?'<h3 id="sub-'+i+'">'+title+'</h3>':'')+body;
+  }
+ });
+ if(chapter)chapters.push(chapter);
+ for(const item of chapters)item.text=new DOMParser().parseFromString(item.html,'text/html').body.textContent||'';
+ return chapters;
+}
