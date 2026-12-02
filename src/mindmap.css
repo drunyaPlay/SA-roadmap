@@ -5,3 +5,22 @@
 .mind-grandchild b{font-size:11px;color:#786849;white-space:nowrap}
 [data-theme=dark] .mind-grandchild{background:#39362a;border-color:#655c42}
 [data-theme=dark] .mind-grandchild b{color:#d8c391}
+
+/* Exploration state: muted undiscovered skills, gradual green as progress grows. */
+.mind-node{isolation:isolate;transition:background-color .25s,border-color .25s,color .25s,box-shadow .25s,transform .15s}
+.mind-node:not(.mind-root):hover{transform:translateY(-2px);box-shadow:0 10px 24px #153d2833}
+.mind-node[data-state="Не изучено"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(130deg,transparent 0 12px,#6172680b 12px 13px);pointer-events:none}
+.mind-node[data-state="Пройдено"]{box-shadow:0 5px 20px #23975442}
+.mind-branch span{color:inherit;opacity:.82}
+.mind-branch i{background:color-mix(in srgb,var(--ink) 25%,#08753b)}
+.mind-leaf b,.mind-grandchild b{color:inherit;opacity:.84}
+.mind-legend{display:flex;gap:14px;align-items:center;font-size:11px;font-weight:500;white-space:nowrap}
+.mind-legend span{display:inline-flex;align-items:center;gap:6px}
+.mind-legend i{width:11px;height:11px;border:1px solid #89978e;border-radius:3px;display:inline-block}
+.mind-legend .legend-zero{background:#ebeeec;border-color:#c6cdc8}
+.mind-legend .legend-active{background:#a7d8b8;border-color:#62a87b}
+.mind-legend .legend-done{background:#35cc6c;border-color:#1b9749}
+[data-theme=dark] .mind-legend .legend-zero{background:#2a302e;border-color:#4a534f}
+[data-theme=dark] .mind-legend .legend-active{background:#3d855b;border-color:#59a976}
+[data-theme=dark] .mind-legend .legend-done{background:#24945b;border-color:#4bd37c}
+@media(max-width:850px){.mind-legend{gap:7px}.mind-legend span{font-size:0}.mind-legend i{width:12px;height:12px}}
