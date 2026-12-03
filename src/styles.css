@@ -87,3 +87,10 @@
 .reference-note{padding:14px 16px;margin:28px 0;background:var(--soft);border-left:3px solid var(--line);color:var(--muted);font-size:14px;line-height:1.55}
 .toc-group{margin:18px 8px 7px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--accent);text-transform:uppercase;line-height:1.4}
 .lesson-group{margin:0 0 15px;color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+
+/* In desktop reading mode, only the sidebar and the article scroll. */
+@media (min-width:851px){
+ html:has(.reader){overflow:hidden}
+ .reader{height:calc(100dvh - 68px);min-height:0;grid-template-rows:minmax(0,1fr)}
+ .reader aside,.reader .reading{min-height:0;overscroll-behavior:contain}
+}
