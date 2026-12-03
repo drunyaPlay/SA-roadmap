@@ -95,3 +95,8 @@
 .review-complete p{margin:0 0 10px;font-weight:650}
 .practice :focus-visible,.review-complete :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:500px){.practice{padding:18px}.practice>button,.review-complete button{width:100%;text-align:center}.subtopic-list{max-height:200px;overflow:auto}}
+.toc-kind{flex:none;width:15px;height:15px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:10px;font-weight:700;line-height:1;color:var(--muted)}
+.toc button[data-kind=empty]{font-weight:750;color:var(--ink);margin-top:9px;border-top:1px solid var(--line);padding-top:15px}
+.toc button[data-kind=empty] .toc-kind{border:0;font-size:16px}
+.toc button[data-kind=reference]{font-style:normal}
+.reference-note{padding:14px 16px;margin:28px 0;background:var(--soft);border-left:3px solid var(--line);color:var(--muted);font-size:14px;line-height:1.55}

@@ -1,6 +1,9 @@
 import links from './topicLinks.json';
 
-export type Section={id:string;title:string;html:string;text:string;legacyIds:string[];subheadings:string[]};
+export type Section={id:string;title:string;html:string;text:string;legacyIds:string[];subheadings:string[];kind:'lesson'|'reference'|'empty'};
+// Введение, справочные страницы и черновик остаются доступными для чтения.
+// Они не являются самостоятельными навыками и не влияют на освоение карты.
+const referenceIds=new Set(['s0','s1','s2','s3','s4','s5','s6','s24','s59','s128','s201','s202']);
 export type TopicLink={id:string;heading:string};
 export const topicLinks=links as Record<string,TopicLink[]>;
 export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).map(link=>link.id));
@@ -35,7 +38,7 @@ export function parseMaterial(html:string):Section[]{
   }
   if((h.tagName==='H1'||h.tagName==='H2')&&title){
    if(chapter)chapters.push(chapter);
-   chapter={id:'s'+i,title,html:body,text:'',legacyIds:['s'+i],subheadings:[]};
+   chapter={id:'s'+i,title,html:body,text:'',legacyIds:['s'+i],subheadings:[],kind:'empty'};
   }else if(chapter){
    chapter.legacyIds.push('s'+i);
    if(title)chapter.subheadings.push(title);
@@ -43,6 +46,9 @@ export function parseMaterial(html:string):Section[]{
   }
  });
  if(chapter)chapters.push(chapter);
- for(const item of chapters)item.text=new DOMParser().parseFromString(item.html,'text/html').body.textContent||'';
+ for(const item of chapters){
+  item.text=new DOMParser().parseFromString(item.html,'text/html').body.textContent||'';
+  item.kind=!item.text.trim()&&!/<(img|table|svg)\b/i.test(item.html)?'empty':referenceIds.has(item.id)?'reference':'lesson';
+ }
  return chapters;
 }
