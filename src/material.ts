@@ -1,6 +1,6 @@
 import links from './topicLinks.json';
 
-export type Section={id:string;title:string;html:string;text:string;legacyIds:string[]};
+export type Section={id:string;title:string;html:string;text:string;legacyIds:string[];subheadings:string[]};
 export type TopicLink={id:string;heading:string};
 export const topicLinks=links as Record<string,TopicLink[]>;
 export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).map(link=>link.id));
@@ -35,9 +35,10 @@ export function parseMaterial(html:string):Section[]{
   }
   if((h.tagName==='H1'||h.tagName==='H2')&&title){
    if(chapter)chapters.push(chapter);
-   chapter={id:'s'+i,title,html:body,text:'',legacyIds:['s'+i]};
+   chapter={id:'s'+i,title,html:body,text:'',legacyIds:['s'+i],subheadings:[]};
   }else if(chapter){
    chapter.legacyIds.push('s'+i);
+   if(title)chapter.subheadings.push(title);
    chapter.html+=(title?'<h3 id="sub-'+i+'">'+title+'</h3>':'')+body;
   }
  });

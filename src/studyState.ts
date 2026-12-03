@@ -1,33 +1,38 @@
 export type StudyState={
- version:2;
+ version:3;
  done:string[];
  bookmarks:string[];
  notes:Record<string,string>;
  reviewAt:Record<string,string>;
  mastered:string[];
+ practice:Record<string,string>;
+ applied:string[];
+ quizPassed:string[];
  lastId:string|null;
 };
-const key='sa-study-v2';
+const key='sa-study-v3';
 const validId=(value:unknown):value is string=>typeof value==='string'&&/^s\d{1,4}$/.test(value);
 const ids=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter(validId))]:[];
 const strings=(value:unknown)=>Object.fromEntries(Object.entries(value&&typeof value==='object'&&!Array.isArray(value)?value:{}).filter(([id,text])=>validId(id)&&typeof text==='string'&&text.length<=100000));
 export function readStudy():StudyState{
  try{
   const saved=JSON.parse(localStorage.getItem(key)||'null');
-  if(saved?.version===2)return normalize(saved);
+  if(saved?.version===3)return normalize(saved);
+  const previous=JSON.parse(localStorage.getItem('sa-study-v2')||'null');
+  if(previous?.version===2)return normalize(previous);
   const legacy=JSON.parse(localStorage.getItem('sa-progress')||'[]');
   return {...empty(),done:ids(legacy)};
  }catch{return empty()}
 }
-export const empty=():StudyState=>({version:2,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],lastId:null});
+export const empty=():StudyState=>({version:3,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],practice:{},applied:[],quizPassed:[],lastId:null});
 export function normalize(value:unknown):StudyState{
  if(!value||typeof value!=='object')throw new Error('Файл не содержит данные SA Roadmap');
  const data=value as Record<string,unknown>;
- if(data.version!==2)throw new Error('Неподдерживаемая версия файла прогресса');
- return {version:2,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),lastId:validId(data.lastId)?data.lastId:null};
+ if(data.version!==2&&data.version!==3)throw new Error('Неподдерживаемая версия файла прогресса');
+ return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:ids(data.quizPassed).concat(data.version===2?ids(data.mastered):[]),lastId:validId(data.lastId)?data.lastId:null};
 }
 export function mergeStudy(current:StudyState,imported:StudyState):StudyState{
- return {version:2,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],lastId:current.lastId||imported.lastId};
+ return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],lastId:current.lastId||imported.lastId};
 }
 export function saveStudy(state:StudyState){localStorage.setItem(key,JSON.stringify(state))}
 export function exportStudy(state:StudyState){
