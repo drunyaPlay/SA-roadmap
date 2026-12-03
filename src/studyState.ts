@@ -8,6 +8,7 @@ export type StudyState={
  practice:Record<string,string>;
  applied:string[];
  quizPassed:string[];
+ quizRevision:2;
  lastId:string|null;
 };
 const key='sa-study-v3';
@@ -24,15 +25,15 @@ export function readStudy():StudyState{
   return {...empty(),done:ids(legacy)};
  }catch{return empty()}
 }
-export const empty=():StudyState=>({version:3,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],practice:{},applied:[],quizPassed:[],lastId:null});
+export const empty=():StudyState=>({version:3,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],practice:{},applied:[],quizPassed:[],quizRevision:2,lastId:null});
 export function normalize(value:unknown):StudyState{
  if(!value||typeof value!=='object')throw new Error('Файл не содержит данные SA Roadmap');
  const data=value as Record<string,unknown>;
  if(data.version!==2&&data.version!==3)throw new Error('Неподдерживаемая версия файла прогресса');
- return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:ids(data.quizPassed).concat(data.version===2?ids(data.mastered):[]),lastId:validId(data.lastId)?data.lastId:null};
+ return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:data.quizRevision===2?ids(data.quizPassed):[],quizRevision:2,lastId:validId(data.lastId)?data.lastId:null};
 }
 export function mergeStudy(current:StudyState,imported:StudyState):StudyState{
- return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],lastId:current.lastId||imported.lastId};
+ return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],quizRevision:2,lastId:current.lastId||imported.lastId};
 }
 export function saveStudy(state:StudyState){localStorage.setItem(key,JSON.stringify(state))}
 export function exportStudy(state:StudyState){

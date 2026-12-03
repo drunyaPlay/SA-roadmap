@@ -1,4 +1,6 @@
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {transformWithOxc} from 'vite';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const html=read('../public/materials/content.html');
@@ -24,12 +26,19 @@ for(const chapter of chapters){
  kinds[kind].push(chapter.id);
 }
 const tasks=new Set([...practice.matchAll(/\b(s\d+):(?:task\(|\{task:)/g)].map(m=>m[1]));
-const questions=new Set([...quiz.matchAll(/\b(s\d+):\{question:/g)].map(m=>m[1]));
+const questions=new Set([...quiz.matchAll(/\b(s\d+):(?:q\(|\{question:)/g)].map(m=>m[1]));
 const lessons=new Set(kinds.lesson);
 const missing=kinds.lesson.filter(id=>!tasks.has(id));
+const missingQuestions=kinds.lesson.filter(id=>!questions.has(id));
 const wrongTasks=[...tasks].filter(id=>!lessons.has(id));
 const wrongQuestions=[...questions].filter(id=>!lessons.has(id));
-if(missing.length||wrongTasks.length||wrongQuestions.length){
- console.error({missing,wrongTasks,wrongQuestions});
+const compiled=(await transformWithOxc(quiz.replaceAll('export ',''),'quiz.ts')).code;
+const {quizzes:bank,shuffledQuiz}=vm.runInNewContext(compiled+';({quizzes,shuffledQuiz})');
+const malformed=[...questions].filter(id=>{
+ const item=bank[id];
+ return !item||!item.question?.trim()||!item.explanation?.trim()||item.choices?.length!==4||new Set(item.choices).size!==4||!Number.isInteger(item.correct)||item.correct<0||item.correct>3||Array.from({length:10},()=>shuffledQuiz(item)).some(variant=>variant.choices[variant.correct]!==item.choices[item.correct]);
+});
+if(missing.length||missingQuestions.length||wrongTasks.length||wrongQuestions.length||malformed.length){
+ console.error({missing,missingQuestions,wrongTasks,wrongQuestions,malformed});
  process.exitCode=1;
 }else console.log(`${kinds.lesson.length} учебных тем с заданиями, ${kinds.reference.length} справочных разделов, ${kinds.empty.length} заголовков без материала, ${questions.size} вопросов`);
