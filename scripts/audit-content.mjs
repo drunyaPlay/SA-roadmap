@@ -39,8 +39,10 @@ for(const name of names){
 }
 for(const name of Object.keys(pinned))if(!names.has(name))problems.push(`Лишняя ветка: ${name}`);
 for(const id of ['s27','s32','s36','s37']){
- if(pinned['Работа с требованиями'].some(link=>link.id===id))problems.push(`${id} попал в требования`);
+ if(pinned['Требования и артефакты'].some(link=>link.id===id))problems.push(`${id} попал в требования`);
  if(!pinned['Моделирование'].some(link=>link.id===id))problems.push(`${id} отсутствует в моделировании`);
 }
+for(const id of ['s19','s21','s25','s26'])if(!pinned['Артефакты требований']?.some(link=>link.id===id))problems.push(`${id} отсутствует в ветке артефактов`);
+for(const id of ['s61','s62','s67'])if(!pinned['Требования и артефакты']?.some(link=>link.id===id))problems.push(`${id} отсутствует в ветке требований`);
 if(problems.length){console.error(problems.join('\n'));process.exitCode=1}
 else console.log(`${chapters.length} разделов, ${all.length} проверенных веток; моделирование отделено от требований`);
