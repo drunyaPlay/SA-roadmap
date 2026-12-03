@@ -23,4 +23,13 @@
 [data-theme=dark] .mind-legend .legend-zero{background:#2a302e;border-color:#4a534f}
 [data-theme=dark] .mind-legend .legend-active{background:#3d855b;border-color:#59a976}
 [data-theme=dark] .mind-legend .legend-done{background:#24945b;border-color:#4bd37c}
+
+/* Keep the map view inside the viewport; the canvas itself handles panning. */
+@media (min-width:851px){
+ .mind-page{height:calc(100dvh - 68px);min-height:0;display:flex;flex-direction:column}
+ .mind-intro{flex:none}
+ .mind-shell{flex:1;min-height:0;display:flex;flex-direction:column}
+ .mind-tools,.mind-hint{flex:none}
+ .mind-stage{flex:1;height:auto;min-height:0}
+}
 @media(max-width:850px){.mind-legend{gap:7px}.mind-legend span{font-size:0}.mind-legend i{width:12px;height:12px}}
