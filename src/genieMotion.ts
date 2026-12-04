@@ -10,8 +10,9 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
  const viewportHeight=window.innerHeight;
  const page=stage.getBoundingClientRect();
  const tab=target.getBoundingClientRect();
- const rows=viewportWidth<640?9:14;
+ const rows=viewportWidth<640?14:20;
  const rowHeight=viewportHeight/rows;
+ const overlap=8;
  const targetX=Math.max(16,Math.min(viewportWidth-16,tab.left+tab.width/2));
  const targetY=tab.top+tab.height/2;
  const sourceNodes=stage.querySelectorAll('*');
@@ -21,11 +22,11 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
  const strips:HTMLElement[]=[];
  try{
   for(let row=0;row<rows;row++){
-   const top=row*rowHeight;
+   const top=row*rowHeight-overlap;
    const strip=document.createElement('div');
    strip.className='genie-strip';
    strip.style.top=top+'px';
-   strip.style.height=rowHeight+1+'px';
+   strip.style.height=rowHeight+overlap*2+'px';
    const copy=stage.cloneNode(true) as HTMLElement;
    copy.classList.remove('view-stage-switching');
    copy.classList.add('genie-copy');
@@ -55,7 +56,7 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
    const dy=targetY-centerY;
    const scaleX=Math.max(.035,Math.min(.13,tab.width/viewportWidth));
    const scaleY=Math.max(.08,Math.min(.28,tab.height/rowHeight));
-   const halfway='translate('+(dx*.42)+'px,'+(dy*.23)+'px) scale(.64,.94) skewX(-2deg)';
+   const halfway='translate('+(dx*.42)+'px,'+(dy*.23)+'px) scale(.64,.94) skewX(-1deg)';
    const end='translate('+dx+'px,'+dy+'px) scale('+scaleX+','+scaleY+')';
    const frames:Keyframe[]=direction==='out'
     ?[{transform:'translate(0,0) scale(1)',opacity:1,offset:0},
@@ -65,8 +66,8 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
       {transform:halfway,opacity:1,offset:.54},
       {transform:'translate(0,0) scale(1)',opacity:1,offset:1}];
    return strip.animate(frames,{
-    duration:560,
-    delay:(direction==='out'?row:rows-1-row)*13,
+    duration:590,
+    delay:(direction==='out'?row:rows-1-row)*6,
     easing:direction==='out'?'cubic-bezier(.42,0,.7,.58)':'cubic-bezier(.2,.7,.23,1)',
     fill:'both'
    });
