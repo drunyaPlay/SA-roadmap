@@ -15,6 +15,11 @@ export function parseMaterial(html:string):Section[]{
   const src=img.getAttribute('src');
   if(src?.startsWith('./'))img.src='/materials/'+src.slice(2);
   img.loading='lazy';
+  const label=img.alt.trim()||'Иллюстрация к теме';
+  const caption=doc.createElement('button');caption.type='button';caption.className='image-open';caption.setAttribute('aria-label',`Открыть крупно: ${label}`);
+  const title=doc.createElement('span');title.textContent=label;
+  const action=doc.createElement('strong');action.textContent='Открыть крупно ↗';
+  caption.append(title,action);(img.closest('a')||img).insertAdjacentElement('afterend',caption);
  });
  doc.querySelectorAll('a[href^="http"]').forEach(a=>{a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')});
  doc.querySelectorAll('p').forEach(p=>{

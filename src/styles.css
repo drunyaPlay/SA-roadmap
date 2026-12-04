@@ -140,3 +140,22 @@
  .reading article{margin:14px auto 38px;max-width:760px}
 }
 @media(max-width:520px){.reading article{margin:0 10px 30px;padding:24px 18px}.reading-bar strong{font-size:13px}.notes,.checkpoint,.quiz{padding:18px!important}.checkpoint{grid-template-columns:1fr}.checkpoint button,.quiz>button{width:100%}.reading h1{font-size:30px}}
+.subtopic-list{max-height:none!important;margin:14px 0 6px;padding:14px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.subtopic-list button{font-size:13px;line-height:1.4;padding:9px 10px}
+.subtopic-list button.active{border-left-color:var(--accent);background:var(--soft);color:var(--ink);font-weight:700}
+.reading-bar{padding-bottom:15px}
+.reading-progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+.reading-progress i{display:block;height:100%;background:var(--accent);transition:width .12s linear}
+.content .image-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px;margin:-12px 0 24px;padding:8px 11px;border:1px solid var(--line);border-radius:4px;background:var(--soft);color:var(--ink);text-align:left;font-size:12px;line-height:1.35}
+.content .image-open span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.content .image-open strong{flex:none;color:var(--accent);font-size:12px}
+.content .image-open:hover{border-color:var(--accent)}
+.quiz fieldset label.answer-correct{border-color:#3a9c62;background:#3a9c6226;color:var(--ink);font-weight:700}
+.quiz fieldset label.answer-wrong{border-color:#b56b58;background:#b56b5822;color:var(--ink)}
+.quiz-result{margin-top:5px;border:1px solid #b56b5855;border-left:4px solid #b56b58;padding:16px 18px;background:#b56b5814;line-height:1.55}
+.quiz-result.correct{border-color:var(--accent);border-left-width:4px;background:var(--soft)}
+.quiz-result strong{display:block;font-size:16px;line-height:1.35}
+.quiz-result p{margin:10px 0 0;color:var(--ink)}
+.quiz-review{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.quiz-review button{border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--accent);padding:7px 10px;font-size:12px;font-weight:700}
+@media(max-width:520px){.quiz-review{align-items:flex-start;flex-direction:column}}
