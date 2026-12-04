@@ -56,3 +56,11 @@
 .map-homework-actions a{font-size:12px;font-weight:700;white-space:nowrap}
 @media(max-width:850px){.homework-page{padding:26px 14px 60px}.homework-header{display:block}.homework-overall{margin-top:22px;max-width:300px}.map-practice-footer{grid-template-columns:1fr}}
 @media(max-width:620px){.homework-docs{grid-template-columns:1fr}.homework-item-head{grid-template-columns:32px 1fr}.homework-status{grid-column:2;justify-self:start}.homework-step{align-items:flex-start;flex-direction:column}.homework-item-foot{align-items:flex-start;flex-direction:column}.map-homework{align-items:flex-start;flex-direction:column}.map-homework .map-homework-actions{width:100%;justify-content:space-between}.map-homework button{min-width:120px}.map-study-summary{align-items:flex-start;flex-direction:column}.map-study-summary button{width:100%}}
+.homework-pdf{width:100%;margin:16px 0;border:1px solid var(--line);padding:10px 14px}
+.homework-pdf summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}
+.homework-pdf iframe{display:block;width:100%;height:min(68vh,620px);border:1px solid var(--line);background:#fff;margin:12px 0}
+.homework-pdf>a,.homework-item-link>a{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.homework-item-link{width:100%;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.homework-item-link>label{display:block;font-size:13px;font-weight:750;margin-bottom:3px}
+.homework-item-link>p{color:var(--muted);font-size:12px;margin:0 0 10px}
+.homework-item-link .homework-connect{max-width:640px;margin-bottom:9px}

@@ -159,3 +159,4 @@
 .quiz-review{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .quiz-review button{border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--accent);padding:7px 10px;font-size:12px;font-weight:700}
 @media(max-width:520px){.quiz-review{align-items:flex-start;flex-direction:column}}
+@media(max-width:850px){.top nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}.top nav button{flex:none}}
