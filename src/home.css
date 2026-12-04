@@ -4,11 +4,24 @@
 .home-intro h1{font-size:clamp(42px,6.8vw,82px);line-height:1.02;letter-spacing:-.065em;margin:12px 0 18px;font-weight:750}
 .home-intro h1 em{font-style:normal;color:var(--accent)}
 .home-intro p:last-child{max-width:540px;margin:0;color:var(--muted);font-size:15px;line-height:1.55}
-.home-tally{width:205px;flex:none;padding:0 0 8px}
-.home-tally strong{display:block;font-size:42px;line-height:1;letter-spacing:-.05em;color:var(--accent)}
-.home-tally strong span{font-size:22px;color:var(--muted)}
-.home-tally small{display:block;font-size:12px;color:var(--muted);margin:7px 0 15px}
-.home-track{height:5px;background:var(--line)}.home-track i{display:block;height:100%;background:var(--accent)}
+.home-gauge{width:260px;flex:none;text-align:center;align-self:center;color:var(--accent)}
+.home-gauge-face{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:130px 130px 20px 20px;background:var(--paper);box-shadow:inset 0 0 0 5px var(--soft),0 12px 32px #102e1d12;animation:gauge-ignite 2.8s both}
+.home-gauge svg{width:100%;display:block;overflow:visible}
+.gauge-arc{fill:none;stroke-width:3;stroke-linecap:round}.gauge-arc-base{stroke:var(--line)}
+.gauge-arc-light{stroke:var(--accent);stroke-width:5;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--gauge-progress));filter:drop-shadow(0 0 4px var(--accent));animation:gauge-arc-sweep 2.8s both}
+.gauge-tick{stroke:var(--accent);stroke-width:2;opacity:.65;animation:gauge-tick-glow 1.1s both}
+.gauge-label{fill:var(--muted);font-size:10px;font-weight:700;opacity:.85;animation:gauge-display 1.3s both}
+.gauge-needle{transform-origin:120px 125px;transform:rotate(var(--gauge-angle));animation:gauge-needle-sweep 2.8s both}
+.gauge-needle line{stroke:#d57542;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 3px #d5754266)}.gauge-needle circle{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+.gauge-readout{position:absolute;left:0;right:0;bottom:7px;display:grid;justify-items:center;animation:gauge-display 2.8s both}
+.gauge-readout strong{font-size:33px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.gauge-readout strong span{font-size:15px;margin-left:2px}.gauge-readout small{font-size:11px;color:var(--muted)}
+.home-gauge>p{font-size:10px;font-weight:800;letter-spacing:.13em;margin:10px 0 0;animation:gauge-display 2.8s both}
+@keyframes gauge-needle-sweep{0%,4%{transform:rotate(-90deg)}39%{transform:rotate(90deg)}68%{transform:rotate(-90deg)}100%{transform:rotate(var(--gauge-angle))}}
+@keyframes gauge-arc-sweep{0%,4%{stroke-dashoffset:100;opacity:.15}39%{stroke-dashoffset:0;opacity:1}68%{stroke-dashoffset:100;opacity:.4}100%{stroke-dashoffset:calc(100 - var(--gauge-progress));opacity:1}}
+@keyframes gauge-ignite{0%{box-shadow:inset 0 0 0 5px var(--soft),0 0 0 transparent;filter:brightness(.7)}40%{box-shadow:inset 0 0 0 5px var(--soft),0 0 24px var(--accent);filter:brightness(1.12)}100%{box-shadow:inset 0 0 0 5px var(--soft),0 12px 32px #102e1d12;filter:brightness(1)}}
+@keyframes gauge-tick-glow{0%{opacity:.15}55%{opacity:1;stroke-width:3}100%{opacity:.65;stroke-width:2}}
+@keyframes gauge-display{0%,50%{opacity:.25}72%{opacity:.65}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-gauge-face,.gauge-arc-light,.gauge-tick,.gauge-label,.gauge-needle,.gauge-readout,.home-gauge>p{animation:none}}
 .home-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
 .home-grid>section{min-width:0;border:1px solid var(--line);background:var(--paper);padding:24px;display:flex;flex-direction:column;align-items:start}
 .home-next{min-height:354px;background:var(--soft)!important;justify-content:space-between}
@@ -28,4 +41,4 @@
 .home-link span{margin-left:7px}.home-small-card{min-height:176px}.home-small-card h2{font-size:20px;margin-top:16px}.home-note{color:var(--muted);font-size:12px;margin:20px 0 0}
 [data-theme=dark] .home-primary{color:#10251a}
 @media(max-width:850px){.home-page{padding:28px 16px 48px}.home-intro{align-items:start}.home-grid{grid-template-columns:1fr}.home-next,.home-map-card{min-height:300px}.home-small-card{min-height:160px}}
-@media(max-width:540px){.home-intro{display:block}.home-intro h1{font-size:45px}.home-tally{width:100%;max-width:210px;margin-top:24px}.home-grid>section{padding:20px}.home-map-node{font-size:9px}.home-map-preview{height:195px}}
+@media(max-width:540px){.home-intro{display:block}.home-intro h1{font-size:45px}.home-gauge{width:230px;max-width:100%;margin:24px auto 0}.home-grid>section{padding:20px}.home-map-node{font-size:9px}.home-map-preview{height:195px}}
