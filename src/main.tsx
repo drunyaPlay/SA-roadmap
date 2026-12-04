@@ -4,6 +4,7 @@ import {createRoot} from 'react-dom/client';
 import MindMap from './MindMap';
 import HomeworkPage from './HomeworkPage';
 import HomePage from './HomePage';
+import {animateGenie} from './genieMotion';
 import {topics} from './catalog';
 import {groupFor,orderSections} from './curriculum';
 import {focusHeading,linkedSections,parseMaterial,type Section} from './material';
@@ -62,38 +63,21 @@ function App(){
   const destination=document.querySelector<HTMLButtonElement>('.top nav button[data-view="'+next+'"]');
   const commit=()=>{flushSync(()=>{update?.();setView(next)});window.scrollTo(0,0)};
   if(!stage||!source||!destination||!stage.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){commit();return}
-  const geometry=(button:HTMLButtonElement,element:HTMLElement)=>{
-   const tab=button.getBoundingClientRect(),page=element.getBoundingClientRect();
-   const x=Math.max(16,Math.min(window.innerWidth-16,tab.left+tab.width/2));
-   return {x:x-(page.left+page.width/2),y:tab.top+tab.height/2-page.top,sx:Math.max(.04,Math.min(.12,tab.width/page.width)),sy:Math.max(.012,Math.min(.09,tab.height/page.height))};
-  };
-  const out=geometry(source,stage);
   switchingRef.current=true;
   stage.classList.add('view-stage-switching');
-  const travel=(point:ReturnType<typeof geometry>)=>'translate('+point.x+'px,'+point.y+'px) scale('+point.sx+','+point.sy+')';
+  const priorVisibility=stage.style.visibility;
   void (async()=>{
    let changed=false;
    try{
-    const exit=stage.animate([
-     {transform:'translate(0,0) scale(1)',opacity:1,filter:'blur(0px)',offset:0},
-     {transform:'translate('+(out.x*.18)+'px,'+(out.y*.1)+'px) scale(.92,.9) skewX(-3deg)',opacity:1,filter:'blur(0px)',offset:.28},
-     {transform:travel(out),opacity:.05,filter:'blur(8px)',offset:1}
-    ],{duration:380,easing:'cubic-bezier(.48,0,.8,.45)',fill:'forwards'});
-    await exit.finished;
+    await animateGenie(stage,source,'out');
     commit();changed=true;
-    exit.cancel();
-    const nextStage=document.querySelector<HTMLElement>('.view-stage');
-    if(!nextStage)return;
-    const incoming=geometry(destination,nextStage);
-    const enter=nextStage.animate([
-     {transform:travel(incoming),opacity:.05,filter:'blur(8px)',offset:0},
-     {transform:'translate('+(incoming.x*.12)+'px,'+(incoming.y*.08)+'px) scale(.92,.94) skewX(2deg)',opacity:1,filter:'blur(0px)',offset:.7},
-     {transform:'translate(0,0) scale(1)',opacity:1,filter:'blur(0px)',offset:1}
-    ],{duration:500,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
-    await enter.finished;
-    enter.cancel();
+    await animateGenie(stage,destination,'in');
    }catch{if(!changed)commit()}
-   finally{stage.classList.remove('view-stage-switching');switchingRef.current=false}
+   finally{
+    stage.style.visibility=priorVisibility;
+    stage.classList.remove('view-stage-switching');
+    switchingRef.current=false;
+   }
   })();
  };
  const open=(name:string,id?:string)=>transitionTo('reader',()=>{setNavOpen(false);setActiveHeading('');setArticleProgress(0);const ids=linkedSections(name);const target=id||(name==='Все разделы'?sections[0]?.id:null)||sections.find(s=>s.kind==='lesson'&&(ids===null||ids.has(s.id)))?.id||sections.find(s=>s.kind==='reference'&&(ids===null||ids.has(s.id)))?.id||null;setTopic(name);setSearch('');setOnlySaved(false);setCurrentId(target);setFocus(target?focusHeading(name,target):'');setAnswer(null);setSubmitted(false);setStudy(prev=>({...prev,lastId:target||prev.lastId}));});
