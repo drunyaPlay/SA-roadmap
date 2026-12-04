@@ -189,6 +189,8 @@
 
 /* Frozen page strips travel into the selected navigation tab. */
 .genie-overlay{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;contain:strict}
-.genie-strip{position:absolute;left:0;width:100%;overflow:hidden;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity}
+.genie-strip{position:absolute;left:0;width:100%;overflow:hidden;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent)}
+.genie-strip:first-child{mask-image:linear-gradient(to bottom,#000,#000 calc(100% - 8px),transparent);-webkit-mask-image:linear-gradient(to bottom,#000,#000 calc(100% - 8px),transparent)}
+.genie-strip:last-child{mask-image:linear-gradient(to bottom,transparent,#000 8px,#000);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8px,#000)}
 .genie-copy{pointer-events:none!important;transform:none!important}
 .genie-copy *{animation-play-state:paused!important;transition:none!important}
