@@ -102,3 +102,41 @@
 .image-viewer-canvas{flex:1;min-height:0;overflow:auto;display:flex;align-items:flex-start;justify-content:safe center;padding:20px}
 .image-viewer-canvas img{display:block;max-width:none;height:auto;object-fit:contain;background:#fff}
 @media(max-width:600px){.image-viewer-toolbar{gap:4px;padding:6px}.image-viewer-toolbar span:first-child{max-width:28vw;font-size:12px}.image-viewer-canvas{padding:10px}}
+
+/* Reading hierarchy and a single sequence for finishing a lesson. */
+@media(min-width:851px){.reader{grid-template-columns:320px minmax(0,1fr)}}
+.reading article,.reading-bar{max-width:800px}
+.reading-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:20px;padding:12px 30px;background:var(--paper);border-bottom:1px solid var(--line);line-height:1.35}
+.reading-bar>div{min-width:0;display:grid;gap:2px}
+.reading-context{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.reading-bar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-size:14px}
+.reading-count{flex:none;margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.reading article{margin-top:24px}
+.toc-group{font-size:12px;letter-spacing:.02em;line-height:1.35;margin-top:24px}
+.toc button{width:100%;font-size:14px;line-height:1.45;border-left:3px solid transparent;padding:10px 9px}
+.toc button.active{border-left-color:var(--accent);background:var(--soft);color:var(--ink)}
+.toc button:hover{background:var(--soft);color:var(--ink)}
+.side-title{font-size:12px;letter-spacing:.03em}
+.notes,.checkpoint,.quiz{position:relative;margin:0;padding:24px 24px 22px;background:var(--paper);border:1px solid var(--line)}
+.notes{margin-top:32px!important;padding:24px 24px 22px!important;background:var(--paper);border:1px solid var(--line)!important}
+.notes+.checkpoint,.checkpoint+.quiz{border-top:0}
+.notes::before,.checkpoint::before,.quiz::before{display:block;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.11em;margin-bottom:12px}
+.notes::before{content:"01  /  ЗАПИСАТЬ"}
+.checkpoint::before{content:"02  /  ОТМЕТИТЬ ЧТЕНИЕ"}
+.quiz::before{content:"03  /  ПРОВЕРИТЬ ПОНИМАНИЕ"}
+.checkpoint{margin-top:0!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.checkpoint::before{grid-column:1/-1}
+.quiz{margin-top:0!important}
+.quiz>.eyebrow{display:none}
+.mastery-status{margin:0 0 8px;border:1px solid var(--line);border-top:0;background:var(--soft)}
+.mobile-nav-toggle{display:none}
+@media(max-width:850px){
+ .reader aside{max-height:none;overflow:visible;padding:10px 14px;border-right:0}
+ .mobile-nav-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;text-align:left}
+ .reader aside:not(.nav-open)>:not(.back):not(.mobile-nav-toggle){display:none}
+ .reader aside .back{margin:0 0 6px}
+ .reader aside.nav-open .toc{max-height:none}
+ .reading-bar{padding:12px 18px}
+ .reading article{margin:14px auto 38px;max-width:760px}
+}
+@media(max-width:520px){.reading article{margin:0 10px 30px;padding:24px 18px}.reading-bar strong{font-size:13px}.notes,.checkpoint,.quiz{padding:18px!important}.checkpoint{grid-template-columns:1fr}.checkpoint button,.quiz>button{width:100%}.reading h1{font-size:30px}}
