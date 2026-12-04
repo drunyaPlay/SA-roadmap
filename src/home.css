@@ -1,7 +1,8 @@
 .home-page{max-width:1280px;margin:0 auto;padding:clamp(28px,5vw,68px) 28px 56px;color:var(--ink)}
 .home-intro{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:38px}
 .home-kicker,.home-overline{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent);margin:0}
-.home-intro h1{font-size:clamp(42px,6.8vw,82px);line-height:1.02;letter-spacing:-.065em;margin:12px 0 18px;font-weight:750}
+.home-intro h1{font-size:clamp(42px,6.8vw,82px);line-height:1.02;letter-spacing:-.065em;margin:12px 0 18px;font-weight:750;color:var(--accent)}
+.home-senior{display:inline-block;vertical-align:middle;margin-left:16px;padding:7px 10px;border:1px solid var(--accent);border-radius:999px;font-size:11px;font-weight:800;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .home-intro h1 em{font-style:normal;color:var(--accent)}
 .home-intro p:last-child{max-width:540px;margin:0;color:var(--muted);font-size:15px;line-height:1.55}
 .home-gauge{width:260px;flex:none;text-align:center;align-self:center;color:var(--accent)}
@@ -13,7 +14,7 @@
 .gauge-label{fill:var(--muted);font-size:10px;font-weight:700;opacity:.85;animation:gauge-display 1.3s both}
 .gauge-needle{transform-origin:120px 125px;transform:rotate(var(--gauge-angle));animation:gauge-needle-sweep 2.8s both}
 .gauge-needle line{stroke:#d57542;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 3px #d5754266)}.gauge-needle circle{fill:var(--accent);stroke:var(--paper);stroke-width:2}
-.gauge-readout{position:absolute;left:0;right:0;bottom:7px;display:grid;justify-items:center;animation:gauge-display 2.8s both}
+.gauge-readout{position:absolute;z-index:1;top:69px;left:50%;transform:translateX(-50%);min-width:112px;display:grid;justify-items:center;padding:5px 8px 7px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 4px 14px #102e1d18}
 .gauge-readout strong{font-size:33px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.gauge-readout strong span{font-size:15px;margin-left:2px}.gauge-readout small{font-size:11px;color:var(--muted)}
 .home-gauge>p{font-size:10px;font-weight:800;letter-spacing:.13em;margin:10px 0 0;animation:gauge-display 2.8s both}
 @keyframes gauge-needle-sweep{0%,4%{transform:rotate(-90deg)}39%{transform:rotate(90deg)}68%{transform:rotate(-90deg)}100%{transform:rotate(var(--gauge-angle))}}
