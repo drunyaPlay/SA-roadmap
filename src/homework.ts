@@ -19,6 +19,7 @@ export function documentUrl(value:string):string|null{
   const url=new URL(value.trim());
   const match=url.pathname.match(/^\/document\/d\/([a-zA-Z0-9_-]{20,})(?:\/|$)/);
   if(url.protocol!=='https:'||url.hostname!=='docs.google.com'||!match)return null;
-  return `https://docs.google.com/document/d/${match[1]}/edit`;
+  const tab=url.searchParams.get('tab');
+  return `https://docs.google.com/document/d/${match[1]}/edit${tab&&/^t\.[a-zA-Z0-9_-]+$/.test(tab)?`?tab=${tab}`:''}`;
  }catch{return null}
 }
