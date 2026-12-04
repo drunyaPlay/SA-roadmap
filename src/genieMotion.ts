@@ -67,7 +67,7 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
       {transform:'translate(0,0) scale(1)',opacity:1,offset:1}];
    return strip.animate(frames,{
     duration:590,
-    delay:(direction==='out'?row:rows-1-row)*6,
+    delay:(direction==='out'?row:rows-1-row)*3,
     easing:direction==='out'?'cubic-bezier(.42,0,.7,.58)':'cubic-bezier(.2,.7,.23,1)',
     fill:'both'
    });
