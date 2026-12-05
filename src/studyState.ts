@@ -1,4 +1,5 @@
 import {documentUrl} from './homework';
+import {isSectionId,sectionId} from './sectionIds';
 
 export type StudyState={
  version:3;
@@ -17,9 +18,9 @@ export type StudyState={
  homeworkLinks:Record<string,string>;
 };
 const key='sa-study-v3';
-const validId=(value:unknown):value is string=>typeof value==='string'&&/^s\d{1,4}$/.test(value);
-const ids=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter(validId))]:[];
-const strings=(value:unknown)=>Object.fromEntries(Object.entries(value&&typeof value==='object'&&!Array.isArray(value)?value:{}).filter(([id,text])=>validId(id)&&typeof text==='string'&&text.length<=100000));
+const canonicalId=(value:unknown)=>isSectionId(value)&&sectionId(value).startsWith('h.')?sectionId(value):null;
+const ids=(value:unknown)=>Array.isArray(value)?[...new Set(value.map(canonicalId).filter((id):id is string=>Boolean(id)))]:[];
+const strings=(value:unknown)=>Object.fromEntries(Object.entries(value&&typeof value==='object'&&!Array.isArray(value)?value:{}).filter(([,text])=>typeof text==='string'&&text.length<=100000).flatMap(([id,text])=>{const canonical=canonicalId(id);return canonical?[[canonical,text]]:[]}));
 const homeworkIds=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter((id):id is string=>typeof id==='string'&&/^hw-[a-z0-9-]+$/.test(id)))]:[];
 export function readStudy():StudyState{
  try{
@@ -37,7 +38,7 @@ export function normalize(value:unknown):StudyState{
  const data=value as Record<string,unknown>;
  if(data.version!==2&&data.version!==3)throw new Error('Неподдерживаемая версия файла прогресса');
  const links=data.homeworkLinks&&typeof data.homeworkLinks==='object'&&!Array.isArray(data.homeworkLinks)?data.homeworkLinks as Record<string,unknown>:{};
- return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:data.quizRevision===2?ids(data.quizPassed):[],quizRevision:2,lastId:validId(data.lastId)?data.lastId:null,personalTemplateUrl:typeof data.personalTemplateUrl==='string'?documentUrl(data.personalTemplateUrl):null,homeworkDone:homeworkIds(data.homeworkDone),homeworkLinks:Object.fromEntries(Object.entries(links).filter(([id,url])=>/^hw-[a-z0-9-]+$/.test(id)&&typeof url==='string').map(([id,url])=>[id,documentUrl(url as string)]).filter((entry):entry is [string,string]=>Boolean(entry[1])))};
+ return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:data.quizRevision===2?ids(data.quizPassed):[],quizRevision:2,lastId:canonicalId(data.lastId),personalTemplateUrl:typeof data.personalTemplateUrl==='string'?documentUrl(data.personalTemplateUrl):null,homeworkDone:homeworkIds(data.homeworkDone),homeworkLinks:Object.fromEntries(Object.entries(links).filter(([id,url])=>/^hw-[a-z0-9-]+$/.test(id)&&typeof url==='string').map(([id,url])=>[id,documentUrl(url as string)]).filter((entry):entry is [string,string]=>Boolean(entry[1])))};
 }
 export function mergeStudy(current:StudyState,imported:StudyState):StudyState{
  return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],quizRevision:2,lastId:current.lastId||imported.lastId,personalTemplateUrl:current.personalTemplateUrl||imported.personalTemplateUrl,homeworkDone:[...new Set([...current.homeworkDone,...imported.homeworkDone])],homeworkLinks:{...imported.homeworkLinks,...current.homeworkLinks}};
