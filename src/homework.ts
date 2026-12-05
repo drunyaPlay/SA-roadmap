@@ -7,9 +7,10 @@ export type Homework={id:string;title:string;description:string;steps:HomeworkSt
 // New assignments are added here from the user's actual instructions.
 export const homework:Homework[]=[{
  id:'hw-json',
- title:'JSON: тренажёр и исправление примеров',
- description:'Пройти тренажёр, исправить JSON из задания и оформить результат в своей копии шаблона.',
+ title:'Задание 1: конспект и JSON',
+ description:'Сделать конспект 50 страниц, пройти тренажёр, исправить JSON из задания и оформить результат в своей копии шаблона.',
  steps:[
+  {id:'hw-json-notes-50',title:'Конспект: 50 страниц',detail:''},
   {id:'hw-json-course',title:'Пройти JSON-тренажёр',detail:'Открой страницу сравнения JSON и выполни упражнения.',url:'https://json.qa.studio/diff',action:'Открыть тренажёр'},
   {id:'hw-json-task',title:'Исправить JSON из задания',detail:'В PDF шесть исходных фрагментов. Исправленные варианты запиши рядом с оригиналами во вкладке JSON своей копии шаблона.',url:'/homework/json-task.pdf',action:'Открыть PDF'}
  ]
