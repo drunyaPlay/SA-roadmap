@@ -1,7 +1,9 @@
 type Direction='out'|'in';
 
 function createSnapshot(stage:HTMLElement):HTMLElement{
- const copy=createSnapshot(stage);
+ const copy=stage.cloneNode(true) as HTMLElement;
+ copy.classList.remove('view-stage-switching');
+ copy.classList.add('genie-copy');
  const sourceNodes=stage.querySelectorAll<HTMLElement>('*');
  const copiedNodes=copy.querySelectorAll<HTMLElement>('*');
  for(let index=0;index<sourceNodes.length;index++){
@@ -54,9 +56,7 @@ async function animateCompactGenie(stage:HTMLElement,target:HTMLElement,directio
  overlay.setAttribute('aria-hidden','true');
  const surface=document.createElement('div');
  surface.className='genie-mobile-surface';
- const copy=stage.cloneNode(true) as HTMLElement;
- copy.classList.remove('view-stage-switching');
- copy.classList.add('genie-copy');
+ const copy=createSnapshot(stage);
  Object.assign(copy.style,{position:'absolute',left:page.left+'px',top:page.top+'px',width:page.width+'px',minHeight:page.height+'px',visibility:'visible'});
  surface.appendChild(copy);
  overlay.appendChild(surface);
