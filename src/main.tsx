@@ -67,12 +67,13 @@ function App(){
   switchingRef.current=true;
   stage.classList.add('view-stage-switching');
   const priorVisibility=stage.style.visibility;
+  const detailedTransition=view==='reader'||next==='reader';
   void (async()=>{
    let changed=false;
    try{
-    await animateGenie(stage,source,'out');
+    await animateGenie(stage,source,'out',detailedTransition);
     commit(next==='home');changed=true;
-    await animateGenie(stage,destination,'in');
+    await animateGenie(stage,destination,'in',detailedTransition);
    }catch{if(!changed)commit()}
    finally{
     stage.style.visibility=priorVisibility;
