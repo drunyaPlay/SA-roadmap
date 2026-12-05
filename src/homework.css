@@ -31,8 +31,8 @@
 .homework-item h3{font-size:21px;letter-spacing:-.03em;line-height:1.2;margin:0 0 6px}
 .homework-item-head p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
 .homework-status{border:1px solid var(--line);padding:5px 9px;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
-.homework-status[data-status="В работе"]{color:#aa7533;border-color:#aa753366;background:#aa753315}
-.homework-status[data-status="Готово"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.homework-status[data-status="В работе"],.homework-status[data-status="Часть отмечена"]{color:#aa7533;border-color:#aa753366;background:#aa753315}
+.homework-status[data-status="Готово"],.homework-status[data-status="Отмечено"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .homework-step{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 24px;border-bottom:1px solid var(--line)}
 .homework-step-main{display:flex;align-items:flex-start;gap:12px;min-width:0;width:100%;flex:1}
 .homework-step-main label{flex:1}

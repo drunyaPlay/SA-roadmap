@@ -20,19 +20,12 @@ export const homework:Homework[]=[{
  description:'Четыре части одного домашнего задания. Результаты оформи в своей копии шаблона.',
  steps:[
   {id:'hw-notes-50-done',title:'Конспект готов',detail:''},
-  {id:'hw-us-marketplace',title:'Маркетплейс — 4 истории',detail:'Для каждой истории укажи пользователя, действие и ценность.'},
-  {id:'hw-us-ai',title:'ИИ-сервис — 4 истории',detail:'Сформулируй истории с конкретной пользой для пользователя.'},
-  {id:'hw-us-bank',title:'Мобильный банк — 4 истории',detail:'Свяжи каждое действие с понятной целью пользователя.'},
-  {id:'hw-us-invest',title:'Проверить истории по INVEST',detail:'Под каждой историей объясни оценку по INVEST и оформи ответы в своей копии шаблона.'},
-  {id:'hw-ucs-search',title:'Поиск на маркетплейсе',detail:'Опиши взаимодействие пользователя и системы при поиске на сайте Ozon.'},
-  {id:'hw-ucs-card',title:'Заявка на кредитную карту',detail:'Опиши сценарий на сайте банка. Не вводи реальные телефон и паспортные данные.'},
-  {id:'hw-ucs-x5',title:'Авторизация X5ID',detail:'Опиши вход в сервис «Пакет» после регистрации и выхода из учётной записи.'},
   {id:'hw-methodologies-answers',title:'Ответы на все 10 вопросов готовы',detail:''}
  ],
  parts:[
   {id:'hw2-notes',title:'Конспект: 50 страниц',description:'Сделать конспект 50 страниц.',stepIds:['hw-notes-50-done']},
-  {id:'hw2-us',title:'User Stories',description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',fileUrl:'/homework/us-task.pdf',stepIds:['hw-us-marketplace','hw-us-ai','hw-us-bank','hw-us-invest']},
-  {id:'hw2-ucs',title:'Use Case Scenarios',description:'Описать три сценария по шаблону UCS. Для каждого нужен основной поток и не менее двух альтернативных.',fileUrl:'/homework/ucs-task.pdf',stepIds:['hw-ucs-search','hw-ucs-card','hw-ucs-x5']},
+  {id:'hw2-us',title:'User Stories',description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',fileUrl:'/homework/us-task.pdf',stepIds:[]},
+  {id:'hw2-ucs',title:'Use Case Scenarios',description:'Описать три сценария по шаблону UCS: поиск на маркетплейсе, заявку на кредитную карту и авторизацию X5ID. Для каждого нужен основной поток и не менее двух альтернативных. Не вводи реальные телефон и паспортные данные.',fileUrl:'/homework/ucs-task.pdf',stepIds:[]},
   {id:'hw2-questions',title:'Вопросы по методологиям',description:'Ответить на вопросы только своими словами, без нейросетей и помощников. Ответы записать в своей копии шаблона.',stepIds:['hw-methodologies-answers'],questions:[
    'Что такое методология разработки ПО?',
    'Что такое Waterfall? Основные черты.',

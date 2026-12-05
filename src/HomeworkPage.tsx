@@ -5,8 +5,9 @@ import './homework.css';
 type Props={personalUrl:string|null;done:string[];onSave:(url:string|null)=>void;onToggle:(stepId:string)=>void};
 
 export function HomeworkSummary({done,onOpen}:{done:string[];onOpen:()=>void}){
- const finished=homework.filter(item=>item.steps.every(step=>done.includes(step.id))).length;
- return <section className="map-homework" aria-label="Домашние задания"><div><span className="homework-kicker">ПРАКТИКА</span><strong>Домашние задания</strong><small>{finished} из {homework.length} завершено · отдельно от карты навыков</small></div><div className="map-homework-actions"><a href={TEMPLATE_URL} target="_blank" rel="noopener noreferrer">Шаблон ↗</a><button onClick={onOpen}>Задания <span aria-hidden="true">↗</span></button></div></section>;
+ const total=homework.reduce((sum,item)=>sum+item.steps.length,0);
+ const marked=homework.reduce((sum,item)=>sum+item.steps.filter(step=>done.includes(step.id)).length,0);
+ return <section className="map-homework" aria-label="Домашние задания"><div><span className="homework-kicker">ПРАКТИКА</span><strong>Домашние задания</strong><small>{marked} из {total} отметок · отдельно от карты навыков</small></div><div className="map-homework-actions"><a href={TEMPLATE_URL} target="_blank" rel="noopener noreferrer">Шаблон ↗</a><button onClick={onOpen}>Задания <span aria-hidden="true">↗</span></button></div></section>;
 }
 
 function DocumentIcon(){
@@ -23,7 +24,6 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
  const [editingDoc,setEditingDoc]=useState(false);
  const [selectedId,setSelectedId]=useState<string|null>(null);
  useEffect(()=>setDraft(personalUrl||''),[personalUrl]);
- const finished=homework.filter(item=>item.steps.every(step=>done.includes(step.id))).length;
  const totalSteps=homework.reduce((sum,item)=>sum+item.steps.length,0);
  const completedSteps=homework.reduce((sum,item)=>sum+item.steps.filter(step=>done.includes(step.id)).length,0);
  const selected=homework.find(item=>item.id===selectedId);
@@ -41,7 +41,7 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
  </div>)}</div>;
  const renderPdf=(url:string,title:string)=><details className="homework-pdf"><summary aria-label={'Посмотреть PDF: '+title} title="Посмотреть условие PDF"><PdfPreviewIcon/></summary><div className="homework-pdf-preview"><iframe title={'Условие задания: '+title} src={url} loading="lazy"/><a className="homework-action-button homework-action-button--secondary" href={url} target="_blank" rel="noopener noreferrer">Открыть PDF отдельно<span aria-hidden="true">↗</span></a></div></details>;
  return <main className="homework-page">
-  <header className="homework-header"><p className="homework-kicker">SA ROADMAP / ПРАКТИКА</p><h1>Домашние задания</h1><div className="homework-overall"><strong>{finished} / {homework.length}</strong><span>заданий завершено</span><div className="homework-meter"><i style={{width:totalSteps?completedSteps/totalSteps*100+'%':'0%'}}/></div><small>{completedSteps} из {totalSteps} шагов выполнено</small></div></header>
+  <header className="homework-header"><p className="homework-kicker">SA ROADMAP / ПРАКТИКА</p><h1>Домашние задания</h1><div className="homework-overall"><strong>{completedSteps} / {totalSteps}</strong><span>отметок сделано</span><div className="homework-meter"><i style={{width:totalSteps?completedSteps/totalSteps*100+'%':'0%'}}/></div><small>PDF-задания выполняются в твоём документе</small></div></header>
   <section className="homework-docs" aria-label="Документы для домашней работы">
    <div><span className="homework-kicker">ИСХОДНИК</span><h2>Шаблон оформления</h2><p>Открой образец и сделай собственную копию для ответов.</p><div className="homework-actions"><a href={TEMPLATE_URL} target="_blank" rel="noopener noreferrer">Открыть шаблон ↗</a><a href={TEMPLATE_URL.replace(/\/edit.*/, '/copy')} target="_blank" rel="noopener noreferrer">Создать копию ↗</a></div></div>
    <div className="homework-personal"><span className="homework-kicker">МОЙ ДОКУМЕНТ</span>
@@ -49,16 +49,16 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
    </div>
   </section>
   <div className="homework-list-heading"><div><span className="homework-kicker">МОИ ЗАДАНИЯ</span><h2>Выбери задание</h2></div><span>{homework.length} заданий</span></div>
-  <div className="homework-tiles">{homework.map((item,index)=>{const completed=item.steps.filter(step=>done.includes(step.id)).length;const status=completed===item.steps.length?'Готово':completed?'В работе':'Не начато';return <button key={item.id} className={'homework-tile'+(selectedId===item.id?' active':'')} onClick={()=>setSelectedId(prev=>prev===item.id?null:item.id)} aria-expanded={selectedId===item.id} aria-controls="homework-detail"><span className="homework-tile-top"><span className="homework-index">{String(index+1).padStart(2,'0')}</span><span className="homework-status" data-status={status}>{status}</span></span><strong>{item.title}</strong><span className="homework-tile-bottom">{item.steps.length>1&&<span>{completed} / {item.steps.length} шагов</span>}<span aria-hidden="true">{selectedId===item.id?'−':'↗'}</span></span><span className="homework-tile-meter"><i style={{width:completed/item.steps.length*100+'%'}}/></span></button>})}</div>
+  <div className="homework-tiles">{homework.map((item,index)=>{const completed=item.steps.filter(step=>done.includes(step.id)).length;const hasUntrackedParts=item.parts?.some(part=>part.stepIds.length===0);const status=hasUntrackedParts?(completed===item.steps.length?'Отмечено':completed?'Часть отмечена':'Без отметок'):completed===item.steps.length?'Готово':completed?'В работе':'Не начато';return <button key={item.id} className={'homework-tile'+(selectedId===item.id?' active':'')} onClick={()=>setSelectedId(prev=>prev===item.id?null:item.id)} aria-expanded={selectedId===item.id} aria-controls="homework-detail"><span className="homework-tile-top"><span className="homework-index">{String(index+1).padStart(2,'0')}</span><span className="homework-status" data-status={status}>{status}</span></span><strong>{item.title}</strong><span className="homework-tile-bottom"><span>{completed} / {item.steps.length} {hasUntrackedParts?'отметок':'шагов'}</span><span aria-hidden="true">{selectedId===item.id?'−':'↗'}</span></span>{!hasUntrackedParts&&<span className="homework-tile-meter"><i style={{width:completed/item.steps.length*100+'%'}}/></span>}</button>})}</div>
   {selected&&<article className="homework-item homework-detail" id="homework-detail" aria-labelledby="homework-detail-title">
    <div className="homework-item-head"><span className="homework-index">ЗАДАНИЕ</span><div><h3 id="homework-detail-title">{selected.title}</h3><p>{selected.description}</p></div><button className="homework-detail-close" onClick={()=>setSelectedId(null)} aria-label="Закрыть задание">×</button></div>
    {selected.parts?selected.parts.map((part,index)=><section className="homework-part" key={part.id} aria-labelledby={'part-'+part.id}>
     <div className="homework-part-head"><span className="homework-part-index">{String(index+1).padStart(2,'0')}</span><div><h4 id={'part-'+part.id}>{part.title}</h4><p>{part.description}</p></div>{part.fileUrl&&<a className="homework-action-button homework-file-link" href={part.fileUrl} target="_blank" rel="noopener noreferrer">Открыть PDF<span aria-hidden="true">↗</span></a>}</div>
     {part.questions&&<div className="homework-questions"><ol>{part.questions.map(question=><li key={question}>{question}</li>)}</ol></div>}
-    {renderSteps(selected.steps.filter(step=>part.stepIds.includes(step.id)))}
+    {part.stepIds.length>0&&renderSteps(selected.steps.filter(step=>part.stepIds.includes(step.id)))}
     {part.fileUrl&&renderPdf(part.fileUrl,part.title)}
    </section>):<>{renderSteps(selected.steps,true)}{standalonePdf&&renderPdf(standalonePdf,selected.title)}</>}
-   <div className="homework-item-foot"><span>{selected.steps.filter(step=>done.includes(step.id)).length} / {selected.steps.length} шагов</span>{personalUrl?<a className="homework-action-button homework-action-button--primary" href={personalUrl} target="_blank" rel="noopener noreferrer">Открыть мой документ<span aria-hidden="true">↗</span></a>:<span>Привяжи копию шаблона для оформления ответов</span>}</div>
+   <div className="homework-item-foot"><span>{selected.steps.filter(step=>done.includes(step.id)).length} / {selected.steps.length} {selected.parts?'отметок':'шагов'}</span>{personalUrl?<a className="homework-action-button homework-action-button--primary" href={personalUrl} target="_blank" rel="noopener noreferrer">Открыть мой документ<span aria-hidden="true">↗</span></a>:<span>Привяжи копию шаблона для оформления ответов</span>}</div>
   </article>}
   <p className="homework-privacy">Отметки выполнения сохраняются в этом браузере и входят в экспорт прогресса. Сайт не читает содержимое твоего Google Документа.</p>
  </main>;
