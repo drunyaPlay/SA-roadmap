@@ -51,7 +51,7 @@ async function animateCompactGenie(stage:HTMLElement,target:HTMLElement,directio
 
 export async function animateGenie(stage:HTMLElement,target:HTMLElement,direction:Direction):Promise<void>{
  const viewportWidth=window.innerWidth;
- if(viewportWidth<850){await animateCompactGenie(stage,target,direction);return}
+ if(viewportWidth<850||stage.querySelector('.reader')){await animateCompactGenie(stage,target,direction);return}
  const viewportHeight=window.innerHeight;
  const page=stage.getBoundingClientRect();
  const tab=target.getBoundingClientRect();
