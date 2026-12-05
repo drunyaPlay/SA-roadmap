@@ -49,13 +49,13 @@ async function animateCompactGenie(stage:HTMLElement,target:HTMLElement,directio
  }finally{overlay.remove()}
 }
 
-export async function animateGenie(stage:HTMLElement,target:HTMLElement,direction:Direction):Promise<void>{
+export async function animateGenie(stage:HTMLElement,target:HTMLElement,direction:Direction,detailed=false):Promise<void>{
  const viewportWidth=window.innerWidth;
  if(viewportWidth<850){await animateCompactGenie(stage,target,direction);return}
  const viewportHeight=window.innerHeight;
  const page=stage.getBoundingClientRect();
  const tab=target.getBoundingClientRect();
- const rows=viewportWidth<640?14:20;
+ const rows=detailed?36:20;
  const rowHeight=viewportHeight/rows;
  const overlap=8;
  const targetX=Math.max(16,Math.min(viewportWidth-16,tab.left+tab.width/2));
@@ -112,7 +112,7 @@ export async function animateGenie(stage:HTMLElement,target:HTMLElement,directio
       {transform:'translate(0,0) scale(1)',opacity:1,offset:1}];
    return strip.animate(frames,{
     duration:590,
-    delay:(direction==='out'?row:rows-1-row)*3,
+    delay:(direction==='out'?row:rows-1-row)*(detailed?1.6:3),
     easing:direction==='out'?'cubic-bezier(.42,0,.7,.58)':'cubic-bezier(.2,.7,.23,1)',
     fill:'both'
    });
