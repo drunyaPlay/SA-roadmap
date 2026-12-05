@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {documentUrl,homework,TEMPLATE_URL} from './homework';
+import {documentUrl,homework,TEMPLATE_URL,type HomeworkStep} from './homework';
 import './homework.css';
 
 type Props={personalUrl:string|null;done:string[];onSave:(url:string|null)=>void;onToggle:(stepId:string)=>void};
@@ -27,7 +27,7 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
  const totalSteps=homework.reduce((sum,item)=>sum+item.steps.length,0);
  const completedSteps=homework.reduce((sum,item)=>sum+item.steps.filter(step=>done.includes(step.id)).length,0);
  const selected=homework.find(item=>item.id===selectedId);
- const pdfUrl=selected?.fileUrl||selected?.steps.find(step=>step.url?.endsWith('.pdf'))?.url;
+ const standalonePdf=selected?.steps.find(step=>step.url?.endsWith('.pdf'))?.url;
  const save=()=>{
   if(!draft.trim()){onSave(null);setError('');setEditingDoc(false);return}
   const url=documentUrl(draft);
@@ -35,6 +35,11 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
   if(url===documentUrl(TEMPLATE_URL)){setError('Это исходный шаблон. Сначала создай свою копию и вставь ссылку на неё.');return}
   onSave(url);setError('');setEditingDoc(false);
  };
+ const renderSteps=(steps:HomeworkStep[])=><div className="homework-steps">{steps.map(step=><div className="homework-step" key={step.id}>
+  <label><input type="checkbox" checked={done.includes(step.id)} onChange={()=>onToggle(step.id)}/><span><strong>{step.title}</strong>{step.detail&&<small>{step.detail}</small>}</span></label>
+  {step.url&&<a className="homework-action-button" href={step.url} target="_blank" rel="noopener noreferrer">{step.action||'Открыть'}<span aria-hidden="true">↗</span></a>}
+ </div>)}</div>;
+ const renderPdf=(url:string,title:string)=><details className="homework-pdf"><summary aria-label={'Посмотреть PDF: '+title} title="Посмотреть условие PDF"><PdfPreviewIcon/></summary><div className="homework-pdf-preview"><iframe title={'Условие задания: '+title} src={url} loading="lazy"/><a className="homework-action-button homework-action-button--secondary" href={url} target="_blank" rel="noopener noreferrer">Открыть PDF отдельно<span aria-hidden="true">↗</span></a></div></details>;
  return <main className="homework-page">
   <header className="homework-header"><p className="homework-kicker">SA ROADMAP / ПРАКТИКА</p><h1>Домашние задания</h1><div className="homework-overall"><strong>{finished} / {homework.length}</strong><span>заданий завершено</span><div className="homework-meter"><i style={{width:totalSteps?completedSteps/totalSteps*100+'%':'0%'}}/></div><small>{completedSteps} из {totalSteps} шагов выполнено</small></div></header>
   <section className="homework-docs" aria-label="Документы для домашней работы">
@@ -46,17 +51,14 @@ export default function HomeworkPage({personalUrl,done,onSave,onToggle}:Props){
   <div className="homework-list-heading"><div><span className="homework-kicker">МОИ ЗАДАНИЯ</span><h2>Выбери задание</h2></div><span>{homework.length} заданий</span></div>
   <div className="homework-tiles">{homework.map((item,index)=>{const completed=item.steps.filter(step=>done.includes(step.id)).length;const status=completed===item.steps.length?'Готово':completed?'В работе':'Не начато';return <button key={item.id} className={'homework-tile'+(selectedId===item.id?' active':'')} onClick={()=>setSelectedId(prev=>prev===item.id?null:item.id)} aria-expanded={selectedId===item.id} aria-controls="homework-detail"><span className="homework-tile-top"><span className="homework-index">{String(index+1).padStart(2,'0')}</span><span className="homework-status" data-status={status}>{status}</span></span><strong>{item.title}</strong><span className="homework-tile-bottom">{item.steps.length>1&&<span>{completed} / {item.steps.length} шагов</span>}<span aria-hidden="true">{selectedId===item.id?'−':'↗'}</span></span><span className="homework-tile-meter"><i style={{width:completed/item.steps.length*100+'%'}}/></span></button>})}</div>
   {selected&&<article className="homework-item homework-detail" id="homework-detail" aria-labelledby="homework-detail-title">
-   <div className="homework-item-head"><span className="homework-index">ЗАДАНИЕ</span><div><h3 id="homework-detail-title">{selected.title}</h3><p>{selected.description}</p>{selected.fileUrl&&<a className="homework-action-button homework-file-link" href={selected.fileUrl} target="_blank" rel="noopener noreferrer">Открыть PDF<span aria-hidden="true">↗</span></a>}</div><button className="homework-detail-close" onClick={()=>setSelectedId(null)} aria-label="Закрыть задание">×</button></div>
-   <div className="homework-steps">{selected.steps.map(step=><div className="homework-step" key={step.id}>
-    <label><input type="checkbox" checked={done.includes(step.id)} onChange={()=>onToggle(step.id)}/><span><strong>{step.title}</strong>{step.detail&&<small>{step.detail}</small>}</span></label>
-    {step.url&&<a className="homework-action-button" href={step.url} target="_blank" rel="noopener noreferrer">{step.action||'Открыть'}<span aria-hidden="true">↗</span></a>}
-   </div>)}</div>
-   {selected.questions&&<section className="homework-questions" aria-label="Вопросы задания"><ol>{selected.questions.map(question=><li key={question}>{question}</li>)}</ol></section>}
-   {pdfUrl&&<details className="homework-pdf">
-    <summary aria-label="Посмотреть условие PDF в карточке" title="Посмотреть условие PDF"><PdfPreviewIcon/></summary>
-    <div className="homework-pdf-preview"><iframe title={'Условие задания: '+selected.title} src={pdfUrl} loading="lazy"/><a className="homework-action-button homework-action-button--secondary" href={pdfUrl} target="_blank" rel="noopener noreferrer">Открыть PDF отдельно<span aria-hidden="true">↗</span></a></div>
-   </details>}
-   {selected.steps.length>1&&<div className="homework-item-foot"><span>{selected.steps.filter(step=>done.includes(step.id)).length} / {selected.steps.length} шагов</span>{personalUrl?<a className="homework-action-button homework-action-button--primary" href={personalUrl} target="_blank" rel="noopener noreferrer">Открыть мой документ<span aria-hidden="true">↗</span></a>:<span>Привяжи копию шаблона для оформления ответов</span>}</div>}
+   <div className="homework-item-head"><span className="homework-index">ЗАДАНИЕ</span><div><h3 id="homework-detail-title">{selected.title}</h3><p>{selected.description}</p></div><button className="homework-detail-close" onClick={()=>setSelectedId(null)} aria-label="Закрыть задание">×</button></div>
+   {selected.parts?selected.parts.map((part,index)=><section className="homework-part" key={part.id} aria-labelledby={'part-'+part.id}>
+    <div className="homework-part-head"><span className="homework-part-index">{String(index+1).padStart(2,'0')}</span><div><h4 id={'part-'+part.id}>{part.title}</h4><p>{part.description}</p></div>{part.fileUrl&&<a className="homework-action-button homework-file-link" href={part.fileUrl} target="_blank" rel="noopener noreferrer">Открыть PDF<span aria-hidden="true">↗</span></a>}</div>
+    {part.questions&&<div className="homework-questions"><ol>{part.questions.map(question=><li key={question}>{question}</li>)}</ol></div>}
+    {renderSteps(selected.steps.filter(step=>part.stepIds.includes(step.id)))}
+    {part.fileUrl&&renderPdf(part.fileUrl,part.title)}
+   </section>):<>{renderSteps(selected.steps)}{standalonePdf&&renderPdf(standalonePdf,selected.title)}</>}
+   <div className="homework-item-foot"><span>{selected.steps.filter(step=>done.includes(step.id)).length} / {selected.steps.length} шагов</span>{personalUrl?<a className="homework-action-button homework-action-button--primary" href={personalUrl} target="_blank" rel="noopener noreferrer">Открыть мой документ<span aria-hidden="true">↗</span></a>:<span>Привяжи копию шаблона для оформления ответов</span>}</div>
   </article>}
   <p className="homework-privacy">Отметки выполнения сохраняются в этом браузере и входят в экспорт прогресса. Сайт не читает содержимое твоего Google Документа.</p>
  </main>;

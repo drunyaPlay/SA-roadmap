@@ -100,3 +100,14 @@
 .homework-questions li{padding-left:5px;font-size:14px;line-height:1.55}
 .homework-questions li::marker{color:var(--accent);font-weight:800}
 @media(max-width:620px){.homework-questions{margin:16px 18px;padding:18px}.homework-questions li{font-size:13px}}
+.homework-part{padding:0 24px;border-bottom:1px solid var(--line)}
+.homework-part-head{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:14px;padding:22px 0 17px}
+.homework-part-index{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;padding-top:4px}
+.homework-part h4{margin:0 0 5px;font-size:18px;line-height:1.25;letter-spacing:-.025em}
+.homework-part-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.homework-part .homework-steps{margin:0 -24px}
+.homework-part .homework-step:last-child{border-bottom:0}
+.homework-part .homework-questions{margin:0 0 18px}
+.homework-part .homework-pdf{width:100%;margin:0 0 18px}
+.homework-part .homework-file-link{margin:0}
+@media(max-width:620px){.homework-part{padding:0 18px}.homework-part-head{grid-template-columns:26px minmax(0,1fr);gap:10px}.homework-part-head .homework-file-link{grid-column:2;justify-self:start;margin-top:3px}.homework-part .homework-steps{margin:0 -18px}.homework-part .homework-questions{margin:0 0 16px}.homework-part .homework-pdf{width:100%;margin:0 0 16px}}
