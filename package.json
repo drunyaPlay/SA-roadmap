@@ -10,7 +10,6 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
-    "jose": "^6.3.0",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",

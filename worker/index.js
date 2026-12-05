@@ -1,5 +1,3 @@
-import {createRemoteJWKSet,jwtVerify} from 'jose';
-
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const fields=new Set(['done','bookmarks','homeworkDone','reviewAt','personalTemplateUrl','lastId']);
 const validValue=(field,value)=>{
@@ -19,19 +17,16 @@ const validOp=(op)=>{
  if(['done','bookmarks','reviewAt'].includes(op.field))return typeof op.itemId==='string'&&/^h\.[a-z0-9]+$/.test(op.itemId)&&op.itemId.length<=100;
  return op.itemId==='';
 };
-const keySets=new Map();
-async function authenticatedEmail(request,env){
- const issuer=env.SA_ACCESS_TEAM_DOMAIN?.replace(/\/$/,'');
- const audience=env.SA_ACCESS_AUD;
- const token=request.headers.get('cf-access-jwt-assertion');
- if(!issuer||!audience||!token)return null;
- try{
-  const domain=new URL(issuer);
-  if(domain.protocol!=='https:'||!domain.hostname.endsWith('.cloudflareaccess.com')||domain.pathname!=='/')return null;
-  if(!keySets.has(issuer))keySets.set(issuer,createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`)));
-  const {payload}=await jwtVerify(token,keySets.get(issuer),{issuer,audience,algorithms:['RS256']});
-  return typeof payload.email==='string'&&payload.email.includes('@')?payload.email.toLowerCase():null;
- }catch{return null}
+async function validSyncKey(request,env){
+ const key=request.headers.get('x-sa-sync-key');
+ const expected=env.SA_SYNC_KEY_HASH;
+ if(!key||key.length<24||key.length>256||!expected||!/^[a-f0-9]{64}$/.test(expected))return false;
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+ const actual=new Uint8Array(digest);
+ const stored=Uint8Array.from(expected.match(/../g),part=>parseInt(part,16));
+ let difference=0;
+ for(let i=0;i<32;i++)difference|=actual[i]^stored[i];
+ return difference===0;
 }
 
 export default {
@@ -40,8 +35,8 @@ export default {
   if(url.pathname.startsWith('/api/')&&url.pathname!=='/api/progress')return json({error:'Not found'},404);
   if(url.pathname!=='/api/progress')return env.ASSETS.fetch(request);
   if(request.method!=='GET'&&request.method!=='POST')return json({error:'Method not allowed'},405);
-  const owner=await authenticatedEmail(request,env);
-  if(!owner)return json({error:'Cloudflare Access is required'},403);
+  if(!await validSyncKey(request,env))return json({error:'Sync key required'},403);
+  const owner='personal';
   const db=env.DB;
   if(!db)return json({error:'D1 is not configured'},503);
   try{

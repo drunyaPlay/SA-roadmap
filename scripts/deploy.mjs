@@ -1,21 +1,18 @@
 import {readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 
 const configPath='.wrangler-deploy.jsonc';
 const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'));
 const databaseId=process.env.SA_D1_DATABASE_ID?.trim();
-const teamDomain=process.env.SA_ACCESS_TEAM_DOMAIN?.trim().replace(/\/$/,'');
-const audience=process.env.SA_ACCESS_AUD?.trim();
-if((databaseId||teamDomain||audience)&&!(databaseId&&teamDomain&&audience))throw new Error('Для облачной синхронизации нужны SA_D1_DATABASE_ID, SA_ACCESS_TEAM_DOMAIN и SA_ACCESS_AUD');
+const syncKey=process.env.SA_SYNC_KEY?.trim();
+if((databaseId||syncKey)&&!(databaseId&&syncKey))throw new Error('Для облачной синхронизации нужны SA_D1_DATABASE_ID и SA_SYNC_KEY');
+if(syncKey&&syncKey.length<24)throw new Error('SA_SYNC_KEY должен содержать не менее 24 символов');
 if(databaseId){
  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(databaseId))throw new Error('SA_D1_DATABASE_ID должен быть UUID базы D1');
  config.d1_databases=[{binding:'DB',database_name:'sa-roadmap-progress',database_id:databaseId,migrations_dir:'migrations'}];
 }
-if(teamDomain&&audience){
- const domain=new URL(teamDomain);
- if(domain.protocol!=='https:'||!domain.hostname.endsWith('.cloudflareaccess.com')||domain.pathname!=='/')throw new Error('SA_ACCESS_TEAM_DOMAIN должен быть адресом Cloudflare Access');
- config.vars={...config.vars,SA_ACCESS_TEAM_DOMAIN:teamDomain,SA_ACCESS_AUD:audience};
-}
+if(syncKey)config.vars={...config.vars,SA_SYNC_KEY_HASH:createHash('sha256').update(syncKey).digest('hex')};
 writeFileSync(configPath,JSON.stringify(config,null,2));
 
 const run=(args)=>{

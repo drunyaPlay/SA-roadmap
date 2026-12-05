@@ -8,6 +8,8 @@ type RecordValue={field:Field;itemId:string;value:Value};
 type SyncStatus='connecting'|'cloud'|'local'|'error'|'conflict';
 const queueKey='sa-sync-queue-v1';
 const linkedKey='sa-sync-linked-v1';
+const syncKeyStorage='sa-sync-key-v1';
+const requestHeaders=()=>({'x-sa-sync-key':localStorage.getItem(syncKeyStorage)||''});
 const listFields=['done','bookmarks','homeworkDone'] as const;
 const recordFields=['reviewAt'] as const;
 const scalarFields=['personalTemplateUrl','lastId'] as const;
@@ -53,7 +55,7 @@ function fromRecords(base:StudyState,records:RecordValue[]):StudyState{
  return next;
 }
 async function getRecords():Promise<RecordValue[]>{
- const response=await fetch('/api/progress',{credentials:'same-origin',cache:'no-store'});
+ const response=await fetch('/api/progress',{credentials:'same-origin',cache:'no-store',headers:requestHeaders()});
  if(!response.ok)throw Object.assign(new Error('Cloud sync unavailable'),{status:response.status});
  const data=await response.json();
  if(!Array.isArray(data.records))throw new Error('Invalid cloud response');
@@ -62,14 +64,14 @@ async function getRecords():Promise<RecordValue[]>{
 async function postOperations(ops:Operation[]){
  for(let offset=0;offset<ops.length;offset+=500){
   const batch=ops.slice(offset,offset+500);
-  const response=await fetch('/api/progress',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ops:batch})});
+  const response=await fetch('/api/progress',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json',...requestHeaders()},body:JSON.stringify({ops:batch})});
   if(!response.ok)throw Object.assign(new Error('Cloud save failed'),{status:response.status});
   const sent=new Set(batch.map(op=>op.opId));
   writeQueue(readQueue().filter(op=>!sent.has(op.opId)));
  }
 }
 
-export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>,SyncStatus,()=>void,(choice:'cloud'|'merge')=>void]{
+export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>,SyncStatus,()=>void,(choice:'cloud'|'merge')=>void,()=>void]{
  const initial=useRef<StudyState|null>(null);
  if(!initial.current)initial.current=readStudy();
  const [study,setRaw]=useState<StudyState>(initial.current!);
@@ -90,6 +92,7 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
  },[]);
  const sync=useCallback(async()=>{
   if(busy.current||conflict.current)return;
+  if(!localStorage.getItem(syncKeyStorage)){setStatus('local');return}
   busy.current=true;
   try{
    const server=await getRecords();
@@ -148,5 +151,14 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
   const timer=window.setInterval(()=>{if(!document.hidden)void sync()},60000);
   return()=>{window.removeEventListener('focus',onFocus);window.clearInterval(timer)};
  },[sync]);
- return [study,update,status,()=>{void sync()},resolveConflict];
+ const configureSyncKey=()=>{
+  const key=window.prompt('Введи ключ синхронизации, указанный в SA_SYNC_KEY при публикации. Он сохранится только в этом браузере.');
+  if(key===null)return;
+  if(key.trim().length<24){window.alert('Ключ должен содержать не менее 24 символов.');return}
+  localStorage.setItem(syncKeyStorage,key.trim());
+  localStorage.removeItem(linkedKey);
+  setStatus('connecting');
+  void sync();
+ };
+ return [study,update,status,()=>{void sync()},resolveConflict,configureSyncKey];
 }
