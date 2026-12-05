@@ -93,3 +93,10 @@
 .homework-detail .homework-item-head{grid-template-columns:76px minmax(0,1fr) auto}
 .homework-detail-close{border:0;background:var(--soft);color:var(--ink);width:32px;height:32px;border-radius:8px;font-size:23px;line-height:1}
 @media(max-width:620px){.homework-detail .homework-item-head{grid-template-columns:1fr auto}.homework-detail .homework-index{grid-column:1/-1} .homework-step .homework-action-button{width:100%}.homework-detail .homework-pdf{width:calc(100% - 36px);margin:16px 18px}}
+.homework-tile-bottom>span:only-child{margin-left:auto}
+.homework-file-link{margin-top:14px}
+.homework-questions{margin:18px 24px;padding:20px 24px;border:1px solid var(--line);border-radius:var(--card-radius,18px);background:var(--soft)}
+.homework-questions ol{display:grid;gap:10px;margin:0;padding-left:22px}
+.homework-questions li{padding-left:5px;font-size:14px;line-height:1.55}
+.homework-questions li::marker{color:var(--accent);font-weight:800}
+@media(max-width:620px){.homework-questions{margin:16px 18px;padding:18px}.homework-questions li{font-size:13px}}

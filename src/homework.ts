@@ -1,7 +1,7 @@
 export const TEMPLATE_URL='https://docs.google.com/document/d/1f-6Xk3SBQYJwm_BMB1Xc7dplGth4AmHzasTjF2sSMaM/edit?tab=t.0';
 
 export type HomeworkStep={id:string;title:string;detail:string;url?:string;action?:string};
-export type Homework={id:string;title:string;description:string;steps:HomeworkStep[]};
+export type Homework={id:string;title:string;description:string;steps:HomeworkStep[];fileUrl?:string;questions?:string[]};
 
 // New assignments are added here from the user's actual instructions.
 export const homework:Homework[]=[{
@@ -11,6 +11,49 @@ export const homework:Homework[]=[{
  steps:[
   {id:'hw-json-course',title:'Пройти JSON-тренажёр',detail:'Открой страницу сравнения JSON и выполни упражнения.',url:'https://json.qa.studio/diff',action:'Открыть тренажёр'},
   {id:'hw-json-task',title:'Исправить JSON из задания',detail:'В PDF шесть исходных фрагментов. Исправленные варианты запиши рядом с оригиналами во вкладке JSON своей копии шаблона.',url:'/homework/json-task.pdf',action:'Открыть PDF'}
+ ]
+},{
+ id:'hw-notes-50',
+ title:'Конспект: 50 страниц',
+ description:'Сделать конспект 50 страниц.',
+ steps:[{id:'hw-notes-50-done',title:'Конспект готов',detail:''}]
+},{
+ id:'hw-user-stories',
+ title:'User Stories: 12 пользовательских историй',
+ description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',
+ fileUrl:'/homework/us-task.pdf',
+ steps:[
+  {id:'hw-us-marketplace',title:'Маркетплейс — 4 истории',detail:'Для каждой истории укажи пользователя, действие и ценность.'},
+  {id:'hw-us-ai',title:'ИИ-сервис — 4 истории',detail:'Сформулируй истории с конкретной пользой для пользователя.'},
+  {id:'hw-us-bank',title:'Мобильный банк — 4 истории',detail:'Свяжи каждое действие с понятной целью пользователя.'},
+  {id:'hw-us-invest',title:'Проверить истории по INVEST',detail:'Под каждой историей объясни оценку по INVEST и оформи ответы в своей копии шаблона.'}
+ ]
+},{
+ id:'hw-use-case-scenarios',
+ title:'Use Case Scenarios: три сценария',
+ description:'Описать три сценария использования по шаблону UCS. Для каждого нужен основной поток и не менее двух альтернативных.',
+ fileUrl:'/homework/ucs-task.pdf',
+ steps:[
+  {id:'hw-ucs-search',title:'Поиск на маркетплейсе',detail:'Опиши взаимодействие пользователя и системы при поиске на сайте Ozon.'},
+  {id:'hw-ucs-card',title:'Заявка на кредитную карту',detail:'Опиши сценарий на сайте банка. Не вводи реальные телефон и паспортные данные.'},
+  {id:'hw-ucs-x5',title:'Авторизация X5ID',detail:'Опиши вход в сервис «Пакет» после регистрации и выхода из учётной записи.'}
+ ]
+},{
+ id:'hw-methodologies-questions',
+ title:'Методологии разработки: 10 вопросов',
+ description:'Ответить на вопросы только своими словами, без нейросетей и помощников. Ответы записать в своей копии шаблона.',
+ steps:[{id:'hw-methodologies-answers',title:'Ответы на все 10 вопросов готовы',detail:''}],
+ questions:[
+  'Что такое методология разработки ПО?',
+  'Что такое Waterfall? Основные черты.',
+  'Что такое Agile? Основные принципы.',
+  'Что такое Scrum? Основные черты.',
+  'Что такое Kanban? Основные черты.',
+  'Чем Scrum отличается от Kanban?',
+  'Какой элемент Kanban может быть использован в Scrum?',
+  'Что такое спринт в Scrum?',
+  'Какие основные ритуалы есть в Scrum?',
+  'Что такое стори поинт?'
  ]
 }];
 
