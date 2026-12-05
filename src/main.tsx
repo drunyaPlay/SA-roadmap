@@ -17,6 +17,7 @@ function App(){
  const [sections,setSections]=useState<Section[]>([]);
  const [study,setStudy]=useState<StudyState>(readStudy);
  const [view,setView]=useState<View>('home');
+ const [homeRevealComplete,setHomeRevealComplete]=useState(true);
  const switchingRef=useRef(false);
  const [topic,setTopic]=useState('Все разделы');
  const [currentId,setCurrentId]=useState<string|null>(null);
@@ -61,7 +62,7 @@ function App(){
   const stage=document.querySelector<HTMLElement>('.view-stage');
   const source=document.querySelector<HTMLButtonElement>('.top nav button[data-view="'+view+'"]');
   const destination=document.querySelector<HTMLButtonElement>('.top nav button[data-view="'+next+'"]');
-  const commit=()=>{flushSync(()=>{update?.();setView(next)});window.scrollTo(0,0)};
+  const commit=(awaitReveal=false)=>{flushSync(()=>{if(next==='home')setHomeRevealComplete(!awaitReveal);update?.();setView(next)});window.scrollTo(0,0)};
   if(!stage||!source||!destination||!stage.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){commit();return}
   switchingRef.current=true;
   stage.classList.add('view-stage-switching');
@@ -70,13 +71,14 @@ function App(){
    let changed=false;
    try{
     await animateGenie(stage,source,'out');
-    commit();changed=true;
+    commit(next==='home');changed=true;
     await animateGenie(stage,destination,'in');
    }catch{if(!changed)commit()}
    finally{
     stage.style.visibility=priorVisibility;
     stage.classList.remove('view-stage-switching');
     switchingRef.current=false;
+    if(changed&&next==='home')setHomeRevealComplete(true);
    }
   })();
  };
@@ -93,7 +95,7 @@ function App(){
  const upcoming=lessons.filter(s=>study.done.includes(s.id)&&study.reviewAt[s.id]&&new Date(study.reviewAt[s.id]).getTime()>Date.now());
  const header=<header className="top"><div className="brand"><b>SA</b> Roadmap</div><nav aria-label="Режим"><button className={view==='home'?'selected':''} data-view="home" onClick={()=>transitionTo('home')}>Главная</button><button className={view==='map'?'selected':''} data-view="map" onClick={()=>transitionTo('map')}>Карта</button><button className={view==='reader'?'selected':''} data-view="reader" onClick={()=>open('Все разделы')}>Чтение</button><button className={view==='homework'?'selected':''} data-view="homework" onClick={()=>transitionTo('homework')}>Практика</button><button className={view==='review'?'selected':''} data-view="review" onClick={()=>transitionTo('review')}>Повторение{due.length>0&&<sup>{due.length}</sup>}</button></nav><div className="top-actions"><button title="Скачать прогресс и заметки" onClick={()=>exportStudy(study)}>Экспорт</button><button title="Объединить данные из файла" onClick={()=>fileRef.current?.click()}>Импорт</button><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void onImport(e.target.files?.[0])}/><button className="theme" onClick={()=>setDark(!dark)} aria-label={dark?'Светлая тема':'Тёмная тема'}>{dark?'☀':'☾'}</button></div></header>;
  return <>{header}{message&&<div className="status-message" role="status">{message}<button aria-label="Скрыть сообщение" onClick={()=>setMessage('')}>×</button></div>}
-  <div className="view-stage">{view==='home'&&<HomePage topics={topics} progress={progress} mastered={countMastered} total={lessons.length} reading={(()=>{const section=sections.find(s=>s.id===study.lastId)||lessons.find(s=>!study.done.includes(s.id))||lessons[0];return section?{title:section.title,group:groupFor(section.id)}:null})()} due={due[0]||null} homeworkDone={study.homeworkDone} onMap={()=>transitionTo('map')} onRead={()=>open('Все разделы',study.lastId||lessons.find(s=>!study.done.includes(s.id))?.id||undefined)} onReview={()=>transitionTo('review')} onHomework={()=>transitionTo('homework')}/>}
+  <div className="view-stage">{view==='home'&&<HomePage gaugeReady={homeRevealComplete} topics={topics} progress={progress} mastered={countMastered} total={lessons.length} reading={(()=>{const section=sections.find(s=>s.id===study.lastId)||lessons.find(s=>!study.done.includes(s.id))||lessons[0];return section?{title:section.title,group:groupFor(section.id)}:null})()} due={due[0]||null} homeworkDone={study.homeworkDone} onMap={()=>transitionTo('map')} onRead={()=>open('Все разделы',study.lastId||lessons.find(s=>!study.done.includes(s.id))?.id||undefined)} onReview={()=>transitionTo('review')} onHomework={()=>transitionTo('homework')}/>}
   {view==='map'&&<MindMap topics={topics} progress={progress} count={count} preview={name=>{const ids=linkedSections(name);return sections.filter(section=>section.kind!=="empty"&&(ids===null||ids.has(section.id))).slice(0,3).map(section=>section.title)}} reference={referenceTopic} open={open} completed={countMastered} total={lessons.length} dark={dark}/>}
   {view==='homework'&&<HomeworkPage personalUrl={study.personalTemplateUrl} done={study.homeworkDone} links={study.homeworkLinks} onSave={url=>setStudy(prev=>({...prev,personalTemplateUrl:url}))} onLink={(id,url)=>setStudy(prev=>({...prev,homeworkLinks:{...prev.homeworkLinks,[id]:url||''}}))} onToggle={toggleHomework}/>}
  {view==='review'&&<main className="review-page"><p className="eyebrow">ПОВТОРЕНИЕ</p><h1>Вернуться к важному</h1><p className="review-lead">Короткие возвращения к пройденным темам помогают удерживать знания. Ответь на контрольный вопрос: после верного ответа следующая проверка появится через три дня.</p><div className="review-stats"><span>Прочитано <strong>{countDone}</strong></span><span>Освоено <strong>{countMastered}</strong></span><span>Пора повторить <strong>{due.length}</strong></span></div><h2>Пора повторить</h2>{due.length?due.map(s=><button className="review-item" key={s.id} onClick={()=>open('Все разделы',s.id)}><span>{s.title}</span><small>Повтори и ответь на вопрос</small><b>Открыть →</b></button>):<p className="review-empty">Пока нет тем, которые пора повторить. Отмеченные разделы появятся здесь на следующий день.</p>}<h2>Позже</h2>{upcoming.length?upcoming.map(s=><button className="review-item" key={s.id} onClick={()=>open('Все разделы',s.id)}><span>{s.title}</span><small>{new Date(study.reviewAt[s.id]).toLocaleDateString('ru-RU')}</small><b>Открыть →</b></button>):<p className="review-empty">Предстоящих повторений пока нет.</p>}</main>}
