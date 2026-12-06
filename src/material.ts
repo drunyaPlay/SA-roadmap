@@ -4,7 +4,7 @@ import {sectionId} from './sectionIds';
 export type Section={id:string;title:string;html:string;text:string;subheadings:string[];kind:'lesson'|'reference'|'empty'};
 // Введение, справочные страницы и черновик остаются доступными для чтения.
 // Они не являются самостоятельными навыками и не влияют на освоение карты.
-const referenceIds=new Set([...['s0','s1','s2','s3','s4','s5','s6','s24','s59','s70','s136','s169','s201','s202'].map(sectionId),'h.r3vp9u22vg77']);
+const referenceIds=new Set([...['s0','s1','s2','s3','s4','s5','s6','s24','s59','s70','s93','s136','s169','s201','s202'].map(sectionId),'h.r3vp9u22vg77']);
 export type TopicLink={id:string;heading:string};
 export const topicLinks=Object.fromEntries(Object.entries(links).map(([name,items])=>[name,items.map(item=>({...item,id:sectionId(item.id)}))])) as Record<string,TopicLink[]>;
 const architectureId=sectionId('s136');
@@ -21,7 +21,25 @@ const architectureTopics:Record<string,string>={
 const architectureChildIds=Object.values(architectureTopics);
 export const architectureChildren=architectureChildIds;
 const sqlId=sectionId('s70');
+const jsonId=sectionId('s93');
 const databaseId=sectionId('s169');
+const jsonGroups=[
+ {id:'h.9v85e366zj9k',title:'Что такое JSON'},
+ {id:'h.uj0gzixnbmer',title:'JSON: запятые и кавычки'},
+ {id:'h.a11pij52pz2z',title:'JSON: скобки и типы значений'},
+ {id:'h.18y0qfq8e5l3',title:'JSON: типы данных и повторяющиеся ключи'},
+ {id:'h.zig6v7okh53r',title:'JSON: вложенность'},
+ {id:'h.q4ayw6tctpq3',title:'JSON: булевы значения и комментарии'},
+ {id:'h.3qpmeckj8w3d',title:'JSON Schema'},
+ {id:'h.rdnh5xb83qr1',title:'Применение JSON Schema'},
+ {id:'h.7wzham4wcnok',title:'Способы интеграции систем'},
+ {id:'h.fm3w0jt7131',title:'Файловый обмен'},
+ {id:'h.nhvfea92ad4z',title:'Удалённый вызов процедур'},
+ {id:'h.mpxvxqt4uwu4',title:'Синхронное и асинхронное взаимодействие'},
+ {id:'h.qwaf0cf9kuv',title:'API'},
+ {id:'h.9fvfvm6i997c',title:'Code first и Contract first'},
+ {id:'h.80if9e9qaurr',title:'Проектирование API: пример'}
+];
 const sqlGroups=[
  {id:'h.i6dt4idc7bqf',title:'SELECT и фильтрация'},
  {id:'h.6hw80f60m7vf',title:'Группировка и HAVING'},
@@ -39,9 +57,17 @@ const databaseGroups=[
  {id:'h.r3vp9u22vg77',title:'Вопросы про базы данных'}
 ];
 export const sqlChildren=sqlGroups.map(group=>group.id);
+export const jsonChildren=jsonGroups.map(group=>group.id);
+export const jsonTechnicalChildren=jsonChildren.slice(0,8);
+export const jsonIntegrationChildren=jsonChildren.slice(8);
 export const databaseChildren=databaseGroups.map(group=>group.id);
-export const splitLessonChildren=new Map([[sqlId,sqlChildren],[databaseId,databaseChildren.slice(0,-1)],[architectureId,architectureChildIds]]);
+export const splitLessonChildren=new Map([[sqlId,sqlChildren],[jsonId,jsonChildren],[databaseId,databaseChildren.slice(0,-1)],[architectureId,architectureChildIds]]);
 export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).flatMap(link=>{
+ if(link.id===jsonId){
+  if(topic==='API, REST и SOAP')return [jsonChildren[7],...jsonChildren.slice(12)];
+  if(topic==='Интеграции систем')return jsonIntegrationChildren;
+  return [jsonId,...jsonChildren];
+ }
  if(link.id===sqlId){
   if(topic==='SQL')return [sqlId,...sqlChildren];
   if(topic==='Группировка и агрегаты')return [sqlChildren[1],sqlChildren[4]];
@@ -103,7 +129,8 @@ export function parseMaterial(html:string):Section[]{
    chapter={id,title,html:body,text:bodyText,subheadings:[],kind:'empty'};
   }else if(chapter){
    if(title)chapter.subheadings.push(title);
-   chapter.html+=(title?'<h3 id="'+(h.getAttribute('id')||'sub-'+i)+'">'+title+'</h3>':'')+body;
+   const headingId=h.getAttribute('id')||'sub-'+i;
+   chapter.html+=(title?'<h3 id="'+headingId+'">'+title+'</h3>':'<h3 id="'+headingId+'" hidden></h3>')+body;
    chapter.text+=title+bodyText;
   }
  });
@@ -125,7 +152,7 @@ export function parseMaterial(html:string):Section[]{
   }
   chapters.splice(chapters.indexOf(architecture)+1,0,...split);
  }
- for(const [parentId,groups] of [[sqlId,sqlGroups],[databaseId,databaseGroups]] as const){
+ for(const [parentId,groups] of [[sqlId,sqlGroups],[jsonId,jsonGroups],[databaseId,databaseGroups]] as const){
   const parent=chapters.find(item=>item.id===parentId);
   if(!parent)continue;
   const container=doc.createElement('div');container.innerHTML=parent.html;

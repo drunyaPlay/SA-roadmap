@@ -1,4 +1,4 @@
-import {architectureChildren,databaseChildren,sqlChildren,type Section} from './material';
+import {architectureChildren,databaseChildren,jsonIntegrationChildren,jsonTechnicalChildren,sqlChildren,type Section} from './material';
 import {sectionId} from './sectionIds';
 
 // Порядок чтения независим от расположения заголовков в исходном документе.
@@ -10,9 +10,9 @@ export const groups=[
  {name:'Требования и их артефакты',ids:['s18','s19','s20','s21','s23','s24','s25','s26','s41','s45','s55','s60','s61','s62','s67']},
  {name:'Моделирование процессов и данных',ids:['s27','s32','s36','s37']},
  {name:'Интерфейсы',ids:['s56']},
- {name:'Технические основы',ids:['s68','s69','s88','s89','s90','s91','s93','s112']},
+ {name:'Технические основы',ids:['s68','s69','s88','s89','s90','s91','s93',...jsonTechnicalChildren,'s112']},
  {name:'Базы данных и SQL',ids:['s169',...databaseChildren,'s70',...sqlChildren]},
- {name:'Интеграции и API',ids:['s128','s129','s132','s149','s155','s163']},
+ {name:'Интеграции и API',ids:[...jsonIntegrationChildren,'s128','s129','s132','s149','s155','s163']},
  {name:'Архитектура',ids:['s136',...architectureChildren,'s148','s202']},
  {name:'Собеседование и повторение',ids:['s59','s201']}
 ] as const;
