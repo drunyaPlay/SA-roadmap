@@ -1,4 +1,4 @@
-import type {Section} from './material';
+import {architectureChildren,type Section} from './material';
 import {sectionId} from './sectionIds';
 
 // Порядок чтения независим от расположения заголовков в исходном документе.
@@ -13,7 +13,7 @@ export const groups=[
  {name:'Технические основы',ids:['s68','s69','s88','s89','s90','s91','s93','s112']},
  {name:'Базы данных и SQL',ids:['s70','s169']},
  {name:'Интеграции и API',ids:['s128','s129','s132','s149','s155','s163']},
- {name:'Архитектура',ids:['s136','s148','s202']},
+ {name:'Архитектура',ids:['s136',...architectureChildren,'s148','s202']},
  {name:'Собеседование и повторение',ids:['s59','s201']}
 ] as const;
 const ranks=new Map<string,number>(groups.flatMap((group,groupIndex)=>group.ids.map((id,itemIndex)=>[sectionId(id),groupIndex*100+itemIndex] as const)));

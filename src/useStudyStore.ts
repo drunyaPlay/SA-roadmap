@@ -1,5 +1,7 @@
 import {useCallback,useEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {empty,mergeStudy,readStudy,saveStudy,type StudyState} from './studyState';
+import {architectureChildren} from './material';
+import {sectionId} from './sectionIds';
 
 type Field='done'|'bookmarks'|'homeworkDone'|'reviewAt'|'personalTemplateUrl'|'lastId'|'cardReview'|'cardRound';
 type Value=boolean|string|null;
@@ -101,7 +103,11 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
   if(!localStorage.getItem(syncKeyStorage)){setStatus('local');return}
   busy.current=true;
   try{
-   const server=await getRecords();
+   let server=await getRecords();
+   if(server.some(record=>record.field==='done'&&record.itemId===sectionId('s136')&&record.value===true)){
+    await postOperations([operation('done',sectionId('s136'),false),...architectureChildren.map(id=>operation('done',id,true))]);
+    server=await getRecords();
+   }
    let queue=readQueue();
    if(localStorage.getItem(linkedKey)!=='1'){
     const remote=fromRecords(empty(),server);

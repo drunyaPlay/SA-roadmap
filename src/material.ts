@@ -4,10 +4,28 @@ import {sectionId} from './sectionIds';
 export type Section={id:string;title:string;html:string;text:string;subheadings:string[];kind:'lesson'|'reference'|'empty'};
 // Введение, справочные страницы и черновик остаются доступными для чтения.
 // Они не являются самостоятельными навыками и не влияют на освоение карты.
-const referenceIds=new Set(['s0','s1','s2','s3','s4','s5','s6','s24','s59','s128','s201','s202'].map(sectionId));
+const referenceIds=new Set(['s0','s1','s2','s3','s4','s5','s6','s24','s59','s128','s136','s201','s202'].map(sectionId));
 export type TopicLink={id:string;heading:string};
 export const topicLinks=Object.fromEntries(Object.entries(links).map(([name,items])=>[name,items.map(item=>({...item,id:sectionId(item.id)}))])) as Record<string,TopicLink[]>;
-export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).map(link=>link.id));
+const architectureId=sectionId('s136');
+const architectureTopics:Record<string,string>={
+ 'Монолит':'h.3jltd2kw61bz',
+ 'MSA (Microservices, микросервисы)':'h.oox2g7ax9kch',
+ 'SOA (Service-Oriented Architecture)':'h.7yeq5hux5gs4',
+ 'Serverless':'h.pnpy4itway6k',
+ 'API Gateway':'h.4s1i11h7a2bt',
+ 'Методы распиливания монолита на микросервисы':'h.p4hewl1ae12r',
+ 'Оркестрация':'h.me3164xzpoxr',
+ 'Хореография':'h.njjbsxlhjgg4'
+};
+const architectureChildIds=Object.values(architectureTopics);
+export const architectureChildren=architectureChildIds;
+export const linkedSections=(topic:string)=>topic==='Все разделы'?null:new Set((topicLinks[topic]||[]).flatMap(link=>{
+ if(link.id!==architectureId)return [link.id];
+ if(link.heading==='Виды архитектур'||topic==='Монолит и микросервисы')return [architectureId,...architectureChildIds];
+ if(topic==='Оркестрация и хореография')return [architectureTopics['Оркестрация'],architectureTopics['Хореография']];
+ return link.heading in architectureTopics?[architectureTopics[link.heading]]:[link.id];
+}));
 export const focusHeading=(topic:string,id:string)=>topicLinks[topic]?.find(link=>link.id===id)?.heading||'';
 
 export function parseMaterial(html:string):Section[]{
@@ -51,11 +69,28 @@ export function parseMaterial(html:string):Section[]{
    chapter={id,title,html:body,text:bodyText,subheadings:[],kind:'empty'};
   }else if(chapter){
    if(title)chapter.subheadings.push(title);
-   chapter.html+=(title?'<h3 id="sub-'+i+'">'+title+'</h3>':'')+body;
+   chapter.html+=(title?'<h3 id="'+(h.getAttribute('id')||'sub-'+i)+'">'+title+'</h3>':'')+body;
    chapter.text+=title+bodyText;
   }
  });
  if(chapter)chapters.push(chapter);
+ const architecture=chapters.find(item=>item.id===architectureId);
+ if(architecture){
+  const container=doc.createElement('div');container.innerHTML=architecture.html;
+  const split:Section[]=[];let active:Section=architecture;
+  active.html='';active.text='';active.subheadings=[];
+  for(const node of Array.from(container.childNodes)){
+   if(node instanceof HTMLElement&&node.tagName==='H3'&&architectureChildIds.includes(node.id)){
+    active={id:node.id,title:node.textContent?.trim()||'Подтема',html:'',text:'',subheadings:[],kind:'lesson'};
+    split.push(active);
+    continue;
+   }
+   active.html+=(node as Element).outerHTML||node.textContent||'';
+   active.text+=(node.textContent||'')+' ';
+   if(node instanceof HTMLElement&&node.tagName==='H3'&&node.textContent?.trim())active.subheadings.push(node.textContent.trim());
+  }
+  chapters.splice(chapters.indexOf(architecture)+1,0,...split);
+ }
  for(const item of chapters){
   item.kind=!item.text.trim()&&!/<(img|table|svg)\b/i.test(item.html)?'empty':referenceIds.has(item.id)?'reference':'lesson';
  }
