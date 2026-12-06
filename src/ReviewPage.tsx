@@ -2,16 +2,15 @@ import {useEffect,useState} from 'react';
 import {flashcards} from './flashcards';
 import {readCardReview,type Grade} from './cardSchedule';
 
-type Props={done:string[];cardReview:Record<string,string>;open:(id:string)=>void;grade:(id:string,grade:Grade)=>void;skip:(id:string)=>void};
+type Props={cardReview:Record<string,string>;open:(id:string)=>void;grade:(id:string,grade:Grade)=>void;skip:(id:string)=>void};
 
-export default function ReviewPage({done,cardReview,open,grade,skip}:Props){
+export default function ReviewPage({cardReview,open,grade,skip}:Props){
  const [flipped,setFlipped]=useState(false);
  const [selectedId,setSelectedId]=useState<string|null>(null);
  const now=Date.now();
- const unlocked=flashcards.filter(card=>done.includes(card.sectionId));
- const due=unlocked.filter(card=>{const state=readCardReview(cardReview[card.id]);return state&&!state.skippedAt&&Date.parse(state.dueAt)<=now});
- const unanswered=unlocked.filter(card=>{const state=readCardReview(cardReview[card.id]);return state?.skippedAt&&Date.parse(state.dueAt)<=now}).sort((a,b)=>Date.parse(readCardReview(cardReview[a.id])!.skippedAt!)-Date.parse(readCardReview(cardReview[b.id])!.skippedAt!));
- const newCards=unlocked.filter(card=>!cardReview[card.id]);
+ const due=flashcards.filter(card=>{const state=readCardReview(cardReview[card.id]);return state&&!state.skippedAt&&Date.parse(state.dueAt)<=now});
+ const unanswered=flashcards.filter(card=>{const state=readCardReview(cardReview[card.id]);return state?.skippedAt&&Date.parse(state.dueAt)<=now}).sort((a,b)=>Date.parse(readCardReview(cardReview[a.id])!.skippedAt!)-Date.parse(readCardReview(cardReview[b.id])!.skippedAt!));
+ const newCards=flashcards.filter(card=>!cardReview[card.id]);
  const card=(selectedId&&[...due,...newCards,...unanswered].find(item=>item.id===selectedId))||due[0]||newCards[0]||unanswered[0];
  const nextNew=newCards.find(item=>item.id!==card?.id);
  const nextInQueue=[...due,...newCards,...unanswered].find(item=>item.id!==card?.id);
