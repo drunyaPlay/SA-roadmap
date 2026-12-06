@@ -20,12 +20,14 @@ export const homework:Homework[]=[{
  description:'Четыре части одного домашнего задания. Результаты оформи в своей копии шаблона.',
  steps:[
   {id:'hw-notes-50-done',title:'Конспект готов',detail:''},
+  {id:'hw-user-stories-done',title:'User Stories готовы',detail:''},
+  {id:'hw-use-case-scenarios-done',title:'Use Case Scenarios готовы',detail:''},
   {id:'hw-methodologies-answers',title:'Ответы на все 10 вопросов готовы',detail:''}
  ],
  parts:[
   {id:'hw2-notes',title:'Конспект: 50 страниц',description:'Сделать конспект 50 страниц.',stepIds:['hw-notes-50-done']},
-  {id:'hw2-us',title:'User Stories',description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',fileUrl:'/homework/us-task.pdf',stepIds:[]},
-  {id:'hw2-ucs',title:'Use Case Scenarios',description:'Описать три сценария по шаблону UCS: поиск на маркетплейсе, заявку на кредитную карту и авторизацию X5ID. Для каждого нужен основной поток и не менее двух альтернативных. Не вводи реальные телефон и паспортные данные.',fileUrl:'/homework/ucs-task.pdf',stepIds:[]},
+  {id:'hw2-us',title:'User Stories',description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',fileUrl:'/homework/us-task.pdf',stepIds:['hw-user-stories-done']},
+  {id:'hw2-ucs',title:'Use Case Scenarios',description:'Описать три сценария по шаблону UCS: поиск на маркетплейсе, заявку на кредитную карту и авторизацию X5ID. Для каждого нужен основной поток и не менее двух альтернативных. Не вводи реальные телефон и паспортные данные.',fileUrl:'/homework/ucs-task.pdf',stepIds:['hw-use-case-scenarios-done']},
   {id:'hw2-questions',title:'Вопросы по методологиям',description:'Ответить на вопросы только своими словами, без нейросетей и помощников. Ответы записать в своей копии шаблона.',stepIds:['hw-methodologies-answers'],questions:[
    'Что такое методология разработки ПО?',
    'Что такое Waterfall? Основные черты.',
