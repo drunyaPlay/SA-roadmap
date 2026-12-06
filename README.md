@@ -36,18 +36,22 @@
 
 Это React-приложение на TypeScript, собранное Vite. В production Cloudflare Worker отдаёт статические файлы и обслуживает единственный API `/api/progress`. Учебный контент, структура карты, карточки и задания лежат в репозитории; D1 хранит только персональные изменения состояния. Сервер не формирует вопросы и не анализирует ответы.
 
-```text
-public/materials/content.html ──→ material.ts ──→ разделы чтения
-                                  │                    │
-catalog.ts + topicLinks.json ────┴──→ ветки карты ────┤
-flashcards.ts + cardRound.ts ────────→ карточки         ├─→ main.tsx / страницы
-homework.ts + public/homework/ ──────→ практика          │
-                                                       ↓
-                                       useStudyStore.ts / studyState.ts
-                                          │                   │
-                                      localStorage    /api/progress
-                                                               │
-                                                       Cloudflare D1
+```mermaid
+flowchart TD
+    material["content.html"] --> parser["material.ts"]
+    parser --> reading["Чтение"]
+    catalog["catalog.ts + topicLinks.json"] --> map["Карта навыков"]
+    parser --> map
+    cards["flashcards.ts + cardRound.ts"] --> review["Карточки"]
+    homework["homework.ts + PDF"] --> practice["Практика"]
+    reading --> app["main.tsx: страницы приложения"]
+    map --> app
+    review --> app
+    practice --> app
+    app --> store["useStudyStore.ts + studyState.ts"]
+    store --> local["localStorage"]
+    store --> api["Worker: /api/progress"]
+    api --> d1["Cloudflare D1"]
 ```
 
 ### Материал, карта и прогресс чтения
