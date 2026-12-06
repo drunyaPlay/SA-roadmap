@@ -1,5 +1,5 @@
 import {documentUrl} from './homework';
-import {architectureChildren} from './material';
+import {splitLessonChildren} from './material';
 import {isSectionId,sectionId} from './sectionIds';
 
 export type StudyState={
@@ -23,7 +23,7 @@ export type StudyState={
 const key='sa-study-v3';
 const canonicalId=(value:unknown)=>isSectionId(value)&&sectionId(value).startsWith('h.')?sectionId(value):null;
 const ids=(value:unknown)=>Array.isArray(value)?[...new Set(value.map(canonicalId).filter((id):id is string=>Boolean(id)))]:[];
-const readingIds=(value:unknown)=>{const done=ids(value);const old=sectionId('s136');return done.includes(old)?[...new Set([...done.filter(id=>id!==old),...architectureChildren])]:done};
+const readingIds=(value:unknown)=>{const done=new Set(ids(value));for(const [parent,children] of splitLessonChildren)if(done.delete(parent))children.forEach(id=>done.add(id));return [...done]};
 const strings=(value:unknown)=>Object.fromEntries(Object.entries(value&&typeof value==='object'&&!Array.isArray(value)?value:{}).filter(([,text])=>typeof text==='string'&&text.length<=100000).flatMap(([id,text])=>{const canonical=canonicalId(id);return canonical?[[canonical,text]]:[]}));
 const homeworkIds=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter((id):id is string=>typeof id==='string'&&/^hw-[a-z0-9-]+$/.test(id)))]:[];
 export function readStudy():StudyState{

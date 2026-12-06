@@ -1,7 +1,6 @@
 import {useCallback,useEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {empty,mergeStudy,readStudy,saveStudy,type StudyState} from './studyState';
-import {architectureChildren} from './material';
-import {sectionId} from './sectionIds';
+import {splitLessonChildren} from './material';
 
 type Field='done'|'bookmarks'|'homeworkDone'|'reviewAt'|'personalTemplateUrl'|'lastId'|'cardReview'|'cardRound';
 type Value=boolean|string|null;
@@ -104,8 +103,9 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
   busy.current=true;
   try{
    let server=await getRecords();
-   if(server.some(record=>record.field==='done'&&record.itemId===sectionId('s136')&&record.value===true)){
-    await postOperations([operation('done',sectionId('s136'),false),...architectureChildren.map(id=>operation('done',id,true))]);
+   const migrations=[...splitLessonChildren].filter(([parent])=>server.some(record=>record.field==='done'&&record.itemId===parent&&record.value===true));
+   if(migrations.length){
+    await postOperations(migrations.flatMap(([parent,children])=>[operation('done',parent,false),...children.map(id=>operation('done',id,true))]));
     server=await getRecords();
    }
    let queue=readQueue();
