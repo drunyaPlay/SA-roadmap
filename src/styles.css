@@ -171,6 +171,15 @@
 .view-stage{position:relative;z-index:1}
 .view-stage-switching{transform-origin:50% 0;will-change:transform,opacity,filter;pointer-events:none}
 
+/* Quiet scrollbars for the page and the two reading panes. */
+html,.reader aside,.reader .reading{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 38%,var(--paper)) transparent}
+html::-webkit-scrollbar,.reader aside::-webkit-scrollbar,.reader .reading::-webkit-scrollbar{width:10px;height:10px}
+.reader aside::-webkit-scrollbar{width:8px}
+html::-webkit-scrollbar-track,.reader aside::-webkit-scrollbar-track,.reader .reading::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,.reader aside::-webkit-scrollbar-thumb,.reader .reading::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 38%,var(--paper));border:2px solid transparent;background-clip:padding-box;border-radius:999px}
+html::-webkit-scrollbar-thumb:hover,.reader aside::-webkit-scrollbar-thumb:hover,.reader .reading::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--accent) 62%,var(--paper));background-clip:padding-box}
+html::-webkit-scrollbar-button,.reader aside::-webkit-scrollbar-button,.reader .reading::-webkit-scrollbar-button{display:none}
+
 /* Frozen page strips travel into the selected navigation tab. */
 .genie-overlay{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;contain:strict}
 .genie-strip{position:absolute;left:0;width:100%;overflow:hidden;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
