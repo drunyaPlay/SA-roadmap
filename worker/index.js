@@ -1,9 +1,10 @@
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-const fields=new Set(['done','bookmarks','homeworkDone','reviewAt','cardReview','personalTemplateUrl','lastId']);
+const fields=new Set(['done','bookmarks','homeworkDone','reviewAt','cardReview','cardRound','personalTemplateUrl','lastId']);
 const validValue=(field,value)=>{
  if(['done','bookmarks','homeworkDone'].includes(field))return typeof value==='boolean';
  if(field==='reviewAt')return value===null||typeof value==='string'&&value.length<50&&!Number.isNaN(Date.parse(value));
  if(field==='cardReview')return value===null||typeof value==='string'&&value.length<2000;
+ if(field==='cardRound')return value===null||typeof value==='string'&&value.length<20000;
  if(field==='lastId')return value===null||typeof value==='string'&&/^h\.[a-z0-9]+$/.test(value);
  if(field==='personalTemplateUrl'){
   if(value===null)return true;

@@ -1,30 +1,28 @@
 import {useEffect,useState} from 'react';
 import {flashcards} from './flashcards';
-import {readCardReview,type Grade} from './cardSchedule';
+import {answerCard,deferCard,newRound,readRound,type Grade} from './cardRound';
 
-type Props={cardReview:Record<string,string>;open:(id:string)=>void;grade:(id:string,grade:Grade)=>void;skip:(id:string)=>void};
+type Props={roundValue:string|null;onRound:(value:string)=>void;open:(id:string)=>void};
 
-export default function ReviewPage({cardReview,open,grade,skip}:Props){
+export default function ReviewPage({roundValue,onRound,open}:Props){
  const [flipped,setFlipped]=useState(false);
- const [selectedId,setSelectedId]=useState<string|null>(null);
- const now=Date.now();
- const due=flashcards.filter(card=>{const state=readCardReview(cardReview[card.id]);return state&&!state.skippedAt&&Date.parse(state.dueAt)<=now});
- const unanswered=flashcards.filter(card=>{const state=readCardReview(cardReview[card.id]);return state?.skippedAt&&Date.parse(state.dueAt)<=now}).sort((a,b)=>Date.parse(readCardReview(cardReview[a.id])!.skippedAt!)-Date.parse(readCardReview(cardReview[b.id])!.skippedAt!));
- const newCards=flashcards.filter(card=>!cardReview[card.id]);
- const card=(selectedId&&[...due,...newCards,...unanswered].find(item=>item.id===selectedId))||due[0]||newCards[0]||unanswered[0];
- const nextNew=newCards.find(item=>item.id!==card?.id);
- const nextInQueue=[...due,...newCards,...unanswered].find(item=>item.id!==card?.id);
+ const bank=flashcards.map(card=>card.id);
+ const round=readRound(roundValue,bank);
+ const card=round&&flashcards.find(item=>item.id===round.queue[0]);
+ const nextNew=round?.queue.slice(1).find(id=>!round.seen.includes(id));
  useEffect(()=>setFlipped(false),[card?.id]);
- const showNew=()=>{if(!nextNew)return;if(card)skip(card.id);setFlipped(false);setSelectedId(nextNew.id)};
- const skipCurrent=()=>{if(!card||!nextInQueue)return;skip(card.id);setFlipped(false);setSelectedId(nextInQueue.id)};
- const rate=(value:Grade)=>{if(!card)return;grade(card.id,value);setFlipped(false);setSelectedId(null)};
+ const save=(value:NonNullable<typeof round>)=>onRound(JSON.stringify(value));
+ const start=()=>save(newRound(bank,round));
+ const skip=()=>{if(!round||!card||round.queue.length<2)return;save(deferCard(round,card.id));setFlipped(false)};
+ const showNew=()=>{if(!round||!card||!nextNew)return;save(deferCard(round,card.id,nextNew));setFlipped(false)};
+ const rate=(grade:Grade)=>{if(!round||!card)return;save(answerCard(round,card.id,grade));setFlipped(false)};
  return <main className="review-page flashcard-page">
   <h1 className="flashcard-title">Anki Cards</h1>
-  {card?<>
+  {card&&round?<>
    <div className="flashcard-scene" key={card.id}>
     <div className={flipped?'flashcard-flipper is-flipped':'flashcard-flipper'}>
      <button className="flashcard-face flashcard-front" type="button" onClick={()=>setFlipped(true)} tabIndex={flipped?-1:0} aria-hidden={flipped}>
-      <span className="flashcard-side">{readCardReview(cardReview[card.id])?.skippedAt?'НЕ ОТВЕТИЛ':'QUESTION'}</span><strong>{card.question}</strong><span className="flashcard-flip-hint">Показать ответ ↗</span>
+      <span className="flashcard-side">{round.seen.includes(card.id)?'НЕ ОТВЕТИЛ':'QUESTION'} · {round.answered.length}/{bank.length}</span><strong>{card.question}</strong><span className="flashcard-flip-hint">Показать ответ ↗</span>
      </button>
      <div className="flashcard-face flashcard-back" aria-hidden={!flipped}>
       <span className="flashcard-side">ANSWER</span><p>{card.answer}</p><button className="flashcard-source" type="button" onClick={()=>open(card.sectionId)} tabIndex={flipped?0:-1}>Открыть тему ↗</button>
@@ -32,7 +30,7 @@ export default function ReviewPage({cardReview,open,grade,skip}:Props){
     </div>
    </div>
    {flipped&&<div className="flashcard-grades">{([['again','Не вспомнил'],['hard','С трудом'],['good','Вспомнил'],['easy','Легко']] as const).map(([value,label])=><button key={value} onClick={()=>rate(value)}>{label}</button>)}</div>}
-  </>:<p className="review-empty">На сегодня карточек нет.</p>}
-  <div className="flashcard-actions"><button className="flashcard-skip" type="button" onClick={skipCurrent} disabled={!nextInQueue}>Пропустить</button><button className="flashcard-next" type="button" onClick={showNew} disabled={!nextNew}>Новая карточка <span aria-hidden="true">→</span></button></div>
+   <div className="flashcard-actions"><button className="flashcard-skip" type="button" onClick={skip} disabled={round.queue.length<2}>Пропустить</button><button className="flashcard-next" type="button" onClick={showNew} disabled={!nextNew}>Новая карточка <span aria-hidden="true">→</span></button></div>
+  </>:<div className="flashcard-finished"><p>{round?'Круг завершён':'Все карточки готовы'}</p><button className="flashcard-next" type="button" onClick={start}>{round?'Начать заново':'Начать карточки'} <span aria-hidden="true">→</span></button></div>}
  </main>;
 }

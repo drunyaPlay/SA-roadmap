@@ -17,6 +17,7 @@ export type StudyState={
  homeworkDone:string[];
  homeworkLinks:Record<string,string>;
  cardReview:Record<string,string>;
+ cardRound:string|null;
 };
 const key='sa-study-v3';
 const canonicalId=(value:unknown)=>isSectionId(value)&&sectionId(value).startsWith('h.')?sectionId(value):null;
@@ -33,16 +34,17 @@ export function readStudy():StudyState{
   return {...empty(),done:ids(legacy)};
  }catch{return empty()}
 }
-export const empty=():StudyState=>({version:3,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],practice:{},applied:[],quizPassed:[],quizRevision:2,lastId:null,personalTemplateUrl:null,homeworkDone:[],homeworkLinks:{},cardReview:{}});
+export const empty=():StudyState=>({version:3,done:[],bookmarks:[],notes:{},reviewAt:{},mastered:[],practice:{},applied:[],quizPassed:[],quizRevision:2,lastId:null,personalTemplateUrl:null,homeworkDone:[],homeworkLinks:{},cardReview:{},cardRound:null});
 export function normalize(value:unknown):StudyState{
  if(!value||typeof value!=='object')throw new Error('Файл не содержит данные SA Roadmap');
  const data=value as Record<string,unknown>;
  if(data.version!==2&&data.version!==3)throw new Error('Неподдерживаемая версия файла прогресса');
  const links=data.homeworkLinks&&typeof data.homeworkLinks==='object'&&!Array.isArray(data.homeworkLinks)?data.homeworkLinks as Record<string,unknown>:{};
- return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:data.quizRevision===2?ids(data.quizPassed):[],quizRevision:2,lastId:canonicalId(data.lastId),personalTemplateUrl:typeof data.personalTemplateUrl==='string'?documentUrl(data.personalTemplateUrl):null,homeworkDone:homeworkIds(data.homeworkDone),homeworkLinks:Object.fromEntries(Object.entries(links).filter(([id,url])=>/^hw-[a-z0-9-]+$/.test(id)&&typeof url==='string').map(([id,url])=>[id,documentUrl(url as string)]).filter((entry):entry is [string,string]=>Boolean(entry[1]))),cardReview:Object.fromEntries(Object.entries(data.cardReview&&typeof data.cardReview==='object'&&!Array.isArray(data.cardReview)?data.cardReview:{}).filter(([id,entry])=>/^[a-z0-9-]{3,80}$/.test(id)&&typeof entry==='string'&&entry.length<2000))};
+ return {version:3,done:ids(data.done),bookmarks:ids(data.bookmarks),notes:strings(data.notes),reviewAt:strings(data.reviewAt),mastered:ids(data.mastered),practice:strings(data.practice),applied:ids(data.applied),quizPassed:data.quizRevision===2?ids(data.quizPassed):[],quizRevision:2,lastId:canonicalId(data.lastId),personalTemplateUrl:typeof data.personalTemplateUrl==='string'?documentUrl(data.personalTemplateUrl):null,homeworkDone:homeworkIds(data.homeworkDone),homeworkLinks:Object.fromEntries(Object.entries(links).filter(([id,url])=>/^hw-[a-z0-9-]+$/.test(id)&&typeof url==='string').map(([id,url])=>[id,documentUrl(url as string)]).filter((entry):entry is [string,string]=>Boolean(entry[1]))),cardRound:typeof data.cardRound==='string'&&data.cardRound.length<20000?data.cardRound:null,cardReview:Object.fromEntries(Object.entries(data.cardReview&&typeof data.cardReview==='object'&&!Array.isArray(data.cardReview)?data.cardReview:{}).filter(([id,entry])=>/^[a-z0-9-]{3,80}$/.test(id)&&typeof entry==='string'&&entry.length<2000))};
 }
+const roundTime=(value:string|null)=>{try{return value?Date.parse(JSON.parse(value).updatedAt)||0:0}catch{return 0}};
 export function mergeStudy(current:StudyState,imported:StudyState):StudyState{
- return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],quizRevision:2,lastId:current.lastId||imported.lastId,personalTemplateUrl:current.personalTemplateUrl||imported.personalTemplateUrl,homeworkDone:[...new Set([...current.homeworkDone,...imported.homeworkDone])],homeworkLinks:{...imported.homeworkLinks,...current.homeworkLinks},cardReview:{...imported.cardReview,...current.cardReview}};
+ return {version:3,done:[...new Set([...current.done,...imported.done])],bookmarks:[...new Set([...current.bookmarks,...imported.bookmarks])],notes:{...imported.notes,...current.notes},reviewAt:{...imported.reviewAt,...current.reviewAt},mastered:[...new Set([...current.mastered,...imported.mastered])],practice:{...imported.practice,...current.practice},applied:[...new Set([...current.applied,...imported.applied])],quizPassed:[...new Set([...current.quizPassed,...imported.quizPassed])],quizRevision:2,lastId:current.lastId||imported.lastId,personalTemplateUrl:current.personalTemplateUrl||imported.personalTemplateUrl,homeworkDone:[...new Set([...current.homeworkDone,...imported.homeworkDone])],homeworkLinks:{...imported.homeworkLinks,...current.homeworkLinks},cardReview:{...imported.cardReview,...current.cardReview},cardRound:roundTime(current.cardRound)>=roundTime(imported.cardRound)?current.cardRound:imported.cardRound};
 }
 export function saveStudy(state:StudyState){localStorage.setItem(key,JSON.stringify(state))}
 export function exportStudy(state:StudyState){
