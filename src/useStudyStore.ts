@@ -10,7 +10,7 @@ type SyncStatus='connecting'|'cloud'|'local'|'error'|'conflict';
 const queueKey='sa-sync-queue-v1';
 const linkedKey='sa-sync-linked-v1';
 const syncKeyStorage='sa-sync-key-v1';
-const requestHeaders=()=>({'x-sa-sync-key':localStorage.getItem(syncKeyStorage)||''});
+export const requestHeaders=()=>({'x-sa-sync-key':localStorage.getItem(syncKeyStorage)||''});
 const listFields=['done','bookmarks','homeworkDone'] as const;
 const recordFields=['reviewAt','cardReview'] as const;
 const scalarFields=['personalTemplateUrl','lastId','cardRound'] as const;
@@ -78,13 +78,14 @@ async function postOperations(ops:Operation[]){
  }
 }
 
-export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>,SyncStatus,()=>void,(choice:'cloud'|'merge')=>void,()=>void]{
+export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>,SyncStatus,()=>void,(choice:'cloud'|'merge')=>void,()=>void,(key:string)=>void]{
  const initial=useRef<StudyState|null>(null);
  if(!initial.current)initial.current=readStudy();
  const [study,setRaw]=useState<StudyState>(initial.current!);
  const [status,setStatus]=useState<SyncStatus>('connecting');
  const current=useRef(study);
  const busy=useRef(false);
+ const rerun=useRef(false);
  const conflict=useRef<RecordValue[]|null>(null);
  const syncRef=useRef<()=>void>(()=>{});
  const update:Dispatch<SetStateAction<StudyState>>=useCallback((input:SetStateAction<StudyState>)=>{
@@ -95,10 +96,11 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
   const ops=changes(before,after);
   if(ops.length)writeQueue([...readQueue(),...ops]);
   setRaw(after);
-  if(ops.length)void syncRef.current();
+  if(ops.length){setStatus('connecting');void syncRef.current()}
  },[]);
  const sync=useCallback(async()=>{
-  if(busy.current||conflict.current)return;
+  if(busy.current){rerun.current=true;return}
+  if(conflict.current)return;
   if(!localStorage.getItem(syncKeyStorage)){setStatus('local');return}
   busy.current=true;
   try{
@@ -132,7 +134,7 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
    setStatus('cloud');
   }catch(error){
    setStatus((error as {status?:number}).status===403||(error as {status?:number}).status===503?'local':'error');
-  }finally{busy.current=false}
+  }finally{busy.current=false;if(rerun.current){rerun.current=false;void syncRef.current()}}
  },[]);
  const resolveConflict=useCallback((choice:'cloud'|'merge')=>{
   const records=conflict.current;
@@ -163,14 +165,17 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
   const timer=window.setInterval(()=>{if(!document.hidden)void sync()},60000);
   return()=>{window.removeEventListener('focus',onFocus);window.clearInterval(timer)};
  },[sync]);
+ const connectWithKey=useCallback((key:string)=>{
+  localStorage.setItem(syncKeyStorage,key);
+  localStorage.removeItem(linkedKey);
+  setStatus('connecting');
+  void sync();
+ },[sync]);
  const configureSyncKey=()=>{
   const key=window.prompt('Введи ключ синхронизации, указанный в SA_SYNC_KEY при публикации. Он сохранится только в этом браузере.');
   if(key===null)return;
   if(key.trim().length<24){window.alert('Ключ должен содержать не менее 24 символов.');return}
-  localStorage.setItem(syncKeyStorage,key.trim());
-  localStorage.removeItem(linkedKey);
-  setStatus('connecting');
-  void sync();
+  connectWithKey(key.trim());
  };
- return [study,update,status,()=>{void sync()},resolveConflict,configureSyncKey];
+ return [study,update,status,()=>{void sync()},resolveConflict,configureSyncKey,connectWithKey];
 }

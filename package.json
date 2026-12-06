@@ -10,7 +10,9 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
+    "@types/qrcode": "^1.5.6",
     "lucide-react": "latest",
+    "qrcode": "^1.5.4",
     "react": "latest",
     "react-dom": "latest",
     "typescript": "latest",

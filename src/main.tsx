@@ -6,6 +6,7 @@ import HomeworkPage from './HomeworkPage';
 import HomePage from './HomePage';
 import ReviewPage from './ReviewPage';
 import RouteScene from './RouteScene';
+import PairingDialog from './PairingDialog';
 import {flashcards} from './flashcards';
 import {readRound} from './cardRound';
 import {animateGenie} from './genieMotion';
@@ -20,7 +21,7 @@ import './styles.css';
 type View='home'|'map'|'reader'|'review'|'homework';
 function App(){
  const [sections,setSections]=useState<Section[]>([]);
- const [study,setStudy,syncStatus,retrySync,resolveConflict,configureSyncKey]=useStudyStore();
+ const [study,setStudy,syncStatus,retrySync,resolveConflict,configureSyncKey,connectWithKey]=useStudyStore();
  const [view,setView]=useState<View>('home');
  const [homeRevealComplete,setHomeRevealComplete]=useState(true);
  const switchingRef=useRef(false);
@@ -36,6 +37,23 @@ function App(){
  const [onlySaved,setOnlySaved]=useState(false);
  const [dark,setDark]=useState(()=>localStorage.getItem('sa-theme')==='dark');
  const [message,setMessage]=useState('');
+ const [pairOpen,setPairOpen]=useState(false);
+ useEffect(()=>{
+  const token=new URLSearchParams(window.location.hash.slice(1)).get('pair');
+  if(!token)return;
+  window.history.replaceState(null,'',window.location.pathname+window.location.search);
+  if(!/^[-_A-Za-z0-9]{43}$/.test(token)){setMessage('Ссылка подключения недействительна. Создай новый QR-код на компьютере.');return}
+  void (async()=>{
+   try{
+    const response=await fetch('/api/pair/redeem',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token})});
+    if(!response.ok)throw new Error(response.status===410?'QR-код уже использован или истёк. Создай новый на компьютере.':'Не удалось подключить телефон. Попробуй новый QR-код.');
+    const data=await response.json() as {deviceKey?:string};
+    if(!data.deviceKey?.startsWith('sa1.'))throw new Error('Сервер не выдал ключ устройства.');
+    connectWithKey(data.deviceKey);
+    setMessage('Телефон подключён. Загружаю прогресс из облака…');
+   }catch(error){setMessage(error instanceof Error?error.message:'Не удалось подключить телефон.')}
+  })();
+ },[connectWithKey]);
  const [viewer,setViewer]=useState<{src:string;alt:string}|null>(null);
  const [imageScale,setImageScale]=useState(1);
  useEffect(()=>{if(!viewer)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setViewer(null)};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close)},[viewer]);
@@ -93,8 +111,8 @@ function App(){
  const unlockedCards=useMemo(()=>{const done=new Set(study.done);return flashcards.filter(card=>done.has(card.sectionId))},[study.done]);
  const cardRound=readRound(study.cardRound,unlockedCards.map(card=>card.id));
  const nextCard=unlockedCards.find(card=>card.id===cardRound?.queue[0]);
- const header=<header className="top"><div className="brand"><b>SA</b> Roadmap</div><nav aria-label="Режим"><button className={view==='home'?'selected':''} data-view="home" onClick={()=>transitionTo('home')}>Главная</button><button className={view==='map'?'selected':''} data-view="map" onClick={()=>transitionTo('map')}>Карта</button><button className={view==='reader'?'selected':''} data-view="reader" onClick={()=>open('Все разделы')}>Чтение</button><button className={view==='homework'?'selected':''} data-view="homework" onClick={()=>transitionTo('homework')}>Практика</button><button className={view==='review'?'selected':''} data-view="review" onClick={()=>transitionTo('review')}>Повторение{(cardRound?.queue.length||0)>0&&<sup>{cardRound?.queue.length}</sup>}</button></nav><div className="top-actions"><button className="theme" onClick={()=>setDark(!dark)} aria-label={dark?'Светлая тема':'Тёмная тема'} title={dark?'Светлая тема':'Тёмная тема'}>{dark?'☀':'☾'}</button><div className="utility" ref={utilityRef}><button className="utility-toggle" type="button" aria-label="Открыть меню действий" aria-expanded={utilityOpen} aria-controls="utility-menu" onClick={()=>setUtilityOpen(value=>!value)}><span aria-hidden="true">☰</span></button>{utilityOpen&&<div className="utility-menu" id="utility-menu" role="group" aria-label="Действия с прогрессом"><button className="sync-indicator" title="Ключ синхронизации или повторная попытка" onClick={()=>{setUtilityOpen(false);syncStatus==='cloud'?retrySync():configureSyncKey()}} aria-label={'Синхронизация: '+syncStatus}>{syncStatus==='cloud'?'☁ Облако':syncStatus==='connecting'?'↻ Проверка':syncStatus==='error'?'⚠ Ошибка':'Локально'}</button><button onClick={()=>{setUtilityOpen(false);exportStudy(study)}}>Экспорт прогресса</button><button onClick={()=>{setUtilityOpen(false);fileRef.current?.click()}}>Импорт прогресса</button></div>}</div><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void onImport(e.target.files?.[0])}/></div></header>;
- return <>{header}<RouteScene/>{syncStatus==='conflict'&&<div className="sync-conflict" role="alert"><span>На устройстве и в облаке разный прогресс. Выбери облачную копию или объедини отметки. Перед заменой можно скачать локальную копию.</span><button onClick={()=>exportStudy(study)}>Скачать локальную копию</button><button onClick={()=>resolveConflict('cloud')}>Загрузить из облака</button><button onClick={()=>resolveConflict('merge')}>Объединить отметки</button></div>}{message&&<div className="status-message" role="status">{message}<button aria-label="Скрыть сообщение" onClick={()=>setMessage('')}>×</button></div>}
+ const header=<header className="top"><div className="brand"><b>SA</b> Roadmap</div><nav aria-label="Режим"><button className={view==='home'?'selected':''} data-view="home" onClick={()=>transitionTo('home')}>Главная</button><button className={view==='map'?'selected':''} data-view="map" onClick={()=>transitionTo('map')}>Карта</button><button className={view==='reader'?'selected':''} data-view="reader" onClick={()=>open('Все разделы')}>Чтение</button><button className={view==='homework'?'selected':''} data-view="homework" onClick={()=>transitionTo('homework')}>Практика</button><button className={view==='review'?'selected':''} data-view="review" onClick={()=>transitionTo('review')}>Повторение{(cardRound?.queue.length||0)>0&&<sup>{cardRound?.queue.length}</sup>}</button></nav><div className="top-actions"><button className="theme" onClick={()=>setDark(!dark)} aria-label={dark?'Светлая тема':'Тёмная тема'} title={dark?'Светлая тема':'Тёмная тема'}>{dark?'☀':'☾'}</button><div className="utility" ref={utilityRef}><button className="utility-toggle" type="button" aria-label="Открыть меню действий" aria-expanded={utilityOpen} aria-controls="utility-menu" onClick={()=>setUtilityOpen(value=>!value)}><span aria-hidden="true">☰</span></button>{utilityOpen&&<div className="utility-menu" id="utility-menu" role="group" aria-label="Действия с прогрессом"><button className="sync-indicator" title="Ключ синхронизации или повторная попытка" onClick={()=>{setUtilityOpen(false);syncStatus==='cloud'?retrySync():configureSyncKey()}} aria-label={'Синхронизация: '+syncStatus}>{syncStatus==='cloud'?'☁ Облако':syncStatus==='connecting'?'↻ Проверка':syncStatus==='error'?'⚠ Ошибка':'Локально'}</button><button onClick={()=>{setUtilityOpen(false);exportStudy(study)}}>Экспорт прогресса</button><button onClick={()=>{setUtilityOpen(false);fileRef.current?.click()}}>Импорт прогресса</button><button onClick={()=>{setUtilityOpen(false);if(syncStatus!=="cloud"){setMessage("Сначала подключи облачную синхронизацию.");return}setPairOpen(true)}}>QR-код для телефона</button></div>}</div><input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e=>void onImport(e.target.files?.[0])}/></div></header>;
+ return <>{header}<RouteScene/>{pairOpen&&<PairingDialog onClose={()=>setPairOpen(false)}/>}{syncStatus==='conflict'&&<div className="sync-conflict" role="alert"><span>На устройстве и в облаке разный прогресс. Выбери облачную копию или объедини отметки. Перед заменой можно скачать локальную копию.</span><button onClick={()=>exportStudy(study)}>Скачать локальную копию</button><button onClick={()=>resolveConflict('cloud')}>Загрузить из облака</button><button onClick={()=>resolveConflict('merge')}>Объединить отметки</button></div>}{message&&<div className="status-message" role="status">{message}<button aria-label="Скрыть сообщение" onClick={()=>setMessage('')}>×</button></div>}
   <div className="view-stage">{view==='home'&&<HomePage gaugeReady={homeRevealComplete} topics={topics} progress={progress} mastered={countMastered} total={lessons.length} reading={(()=>{const section=sections.find(s=>s.id===study.lastId)||lessons.find(s=>!study.done.includes(s.id))||lessons[0];return section?{title:section.title,group:groupFor(section.id)}:null})()} due={nextCard?{title:nextCard.question}:null} cardsAvailable={unlockedCards.length} homeworkDone={study.homeworkDone} onMap={()=>transitionTo('map')} onRead={()=>open('Все разделы',study.lastId||lessons.find(s=>!study.done.includes(s.id))?.id||undefined)} onReview={()=>transitionTo('review')} onHomework={()=>transitionTo('homework')}/>}
   {view==='map'&&<MindMap topics={topics} progress={progress} count={count} preview={name=>{const ids=linkedSections(name);return sections.filter(section=>section.kind!=="empty"&&(ids===null||ids.has(section.id))).slice(0,3).map(section=>section.title)}} reference={referenceTopic} open={open} completed={countMastered} total={lessons.length} dark={dark}/>}
   {view==='homework'&&<HomeworkPage personalUrl={study.personalTemplateUrl} done={study.homeworkDone} onSave={url=>setStudy(prev=>({...prev,personalTemplateUrl:url}))} onToggle={toggleHomework}/>}

@@ -180,6 +180,18 @@ html::-webkit-scrollbar-thumb,.reader aside::-webkit-scrollbar-thumb,.reader .re
 html::-webkit-scrollbar-thumb:hover,.reader aside::-webkit-scrollbar-thumb:hover,.reader .reading::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--accent) 62%,var(--paper));background-clip:padding-box}
 html::-webkit-scrollbar-button,.reader aside::-webkit-scrollbar-button,.reader .reading::-webkit-scrollbar-button{display:none}
 
+.pair-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(5,15,10,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pair-dialog{width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 28px 80px #0005}
+.pair-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.pair-heading h2{margin:4px 0 0;font-size:26px;line-height:1.15;letter-spacing:-.04em}
+.pair-close{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--ink);font-size:24px;line-height:1}
+.pair-dialog>p{margin:16px 0;color:var(--muted);font-size:14px;line-height:1.5}
+.pair-code{min-height:292px;display:grid;place-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;color:#20312d;text-align:center}
+.pair-code img{display:block;width:min(280px,100%);height:auto}
+.pair-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;font-size:12px;color:var(--muted)}
+.pair-footer button{flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--soft);color:var(--accent);font-weight:700}
+@media(max-width:480px){.pair-dialog{padding:18px}.pair-footer{align-items:flex-start;flex-direction:column}}
+
 /* Frozen page strips travel into the selected navigation tab. */
 .genie-overlay{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;contain:strict}
 .genie-strip{position:absolute;left:0;width:100%;overflow:hidden;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity;mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
