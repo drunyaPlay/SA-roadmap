@@ -1,14 +1,14 @@
 import {useEffect,useState} from 'react';
-import {flashcards} from './flashcards';
+import type {Card} from './flashcards';
 import {answerCard,deferCard,newRound,readRound,type Grade} from './cardRound';
 
-type Props={roundValue:string|null;onRound:(value:string)=>void;open:(id:string)=>void};
+type Props={cards:Card[];roundValue:string|null;onRound:(value:string)=>void;open:(id:string)=>void};
 
-export default function ReviewPage({roundValue,onRound,open}:Props){
+export default function ReviewPage({cards,roundValue,onRound,open}:Props){
  const [flipped,setFlipped]=useState(false);
- const bank=flashcards.map(card=>card.id);
+ const bank=cards.map(card=>card.id);
  const round=readRound(roundValue,bank);
- const card=round&&flashcards.find(item=>item.id===round.queue[0]);
+ const card=round&&cards.find(item=>item.id===round.queue[0]);
  const nextNew=round?.queue.slice(1).find(id=>!round.seen.includes(id));
  useEffect(()=>setFlipped(false),[card?.id]);
  const save=(value:NonNullable<typeof round>)=>onRound(JSON.stringify(value));
@@ -18,7 +18,7 @@ export default function ReviewPage({roundValue,onRound,open}:Props){
  const rate=(grade:Grade)=>{if(!round||!card)return;save(answerCard(round,card.id,grade));setFlipped(false)};
  return <main className="review-page flashcard-page">
   <h1 className="flashcard-title">Anki Cards</h1>
-  {card&&round?<>
+  {!bank.length?<div className="flashcard-finished"><p>Карточки появятся после прочтения первой темы</p></div>:card&&round?<>
    <div className="flashcard-scene" key={card.id}>
     <div className={flipped?'flashcard-flipper is-flipped':'flashcard-flipper'}>
      <button className="flashcard-face flashcard-front" type="button" onClick={()=>setFlipped(true)} tabIndex={flipped?-1:0} aria-hidden={flipped}>

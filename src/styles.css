@@ -168,6 +168,7 @@
 
 
 /* Page transitions use the selected navigation tab as their visual anchor. */
+.view-stage{position:relative;z-index:1}
 .view-stage-switching{transform-origin:50% 0;will-change:transform,opacity,filter;pointer-events:none}
 
 /* Frozen page strips travel into the selected navigation tab. */

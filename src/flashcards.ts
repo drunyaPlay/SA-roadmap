@@ -1,6 +1,7 @@
 import {sectionId} from './sectionIds';
+import {extendedSource} from './flashcardsExtended';
 
-type Card={id:string;sectionId:string;question:string;answer:string};
+export type Card={id:string;sectionId:string;question:string;answer:string};
 const source:[string,string,string,string][]=[
  ['role-1','s8','Какую работу выполняет системный аналитик между заказчиком и разработкой?','Уточняет потребности и ограничения, переводит их в требования и проектные решения, передаёт команде согласованное описание системы.'],
  ['role-2','s8','Почему запрос заказчика нельзя сразу передать разработчику как готовое требование?','Запрос может быть неполным и неоднозначным: нужно уточнить цель, условия, ограничения и ожидаемое поведение системы.'],
@@ -55,4 +56,4 @@ const source:[string,string,string,string][]=[
 ];
 const learningOrder=['s8','s9','s10','s11','s12','s14','s15','s16','s19','s20','s21','s23','s25','s26','s41','s45','s55'];
 const rank=new Map(learningOrder.map((id,index)=>[sectionId(id),index]));
-export const flashcards:Card[]=source.map(([id,section,question,answer])=>({id,sectionId:sectionId(section),question,answer})).sort((a,b)=>(rank.get(a.sectionId)??999)-(rank.get(b.sectionId)??999)||a.id.localeCompare(b.id,'en'));
+export const flashcards:Card[]=[...source,...extendedSource].map(([id,section,question,answer])=>({id,sectionId:sectionId(section),question,answer})).sort((a,b)=>(rank.get(a.sectionId)??999)-(rank.get(b.sectionId)??999)||a.id.localeCompare(b.id,'en'));

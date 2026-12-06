@@ -4,7 +4,7 @@ import {sectionId} from './sectionIds';
 export type Section={id:string;title:string;html:string;text:string;subheadings:string[];kind:'lesson'|'reference'|'empty'};
 // Введение, справочные страницы и черновик остаются доступными для чтения.
 // Они не являются самостоятельными навыками и не влияют на освоение карты.
-const referenceIds=new Set([...['s0','s1','s2','s3','s4','s5','s6','s24','s59','s70','s128','s136','s169','s201','s202'].map(sectionId),'h.r3vp9u22vg77']);
+const referenceIds=new Set([...['s0','s1','s2','s3','s4','s5','s6','s24','s59','s70','s136','s169','s201','s202'].map(sectionId),'h.r3vp9u22vg77']);
 export type TopicLink={id:string;heading:string};
 export const topicLinks=Object.fromEntries(Object.entries(links).map(([name,items])=>[name,items.map(item=>({...item,id:sectionId(item.id)}))])) as Record<string,TopicLink[]>;
 const architectureId=sectionId('s136');
