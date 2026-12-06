@@ -2,27 +2,37 @@ import {useEffect,useState} from 'react';
 import {flashcards} from './flashcards';
 import {readCardReview,type Grade} from './cardSchedule';
 
-type Props={done:string[];cardReview:Record<string,string>;open:(id:string)=>void;grade:(id:string,grade:Grade)=>void};
+type Props={done:string[];cardReview:Record<string,string>;open:(id:string)=>void;grade:(id:string,grade:Grade)=>void;skip:(id:string)=>void};
 
-export default function ReviewPage({done,cardReview,open,grade}:Props){
- const [revealed,setRevealed]=useState(false);
+export default function ReviewPage({done,cardReview,open,grade,skip}:Props){
+ const [flipped,setFlipped]=useState(false);
+ const [selectedId,setSelectedId]=useState<string|null>(null);
  const now=Date.now();
  const unlocked=flashcards.filter(card=>done.includes(card.sectionId));
- const due=unlocked.filter(card=>{const state=readCardReview(cardReview[card.id]);return state&&Date.parse(state.dueAt)<=now});
+ const due=unlocked.filter(card=>{const state=readCardReview(cardReview[card.id]);return state&&!state.skippedAt&&Date.parse(state.dueAt)<=now});
+ const unanswered=unlocked.filter(card=>{const state=readCardReview(cardReview[card.id]);return state?.skippedAt&&Date.parse(state.dueAt)<=now}).sort((a,b)=>Date.parse(readCardReview(cardReview[a.id])!.skippedAt!)-Date.parse(readCardReview(cardReview[b.id])!.skippedAt!));
  const startedToday=Object.values(cardReview).map(value=>readCardReview(value)).filter(state=>state&&new Date(state.startedAt).toDateString()===new Date().toDateString()).length;
  const newCards=unlocked.filter(card=>!cardReview[card.id]).slice(0,Math.max(0,5-startedToday));
- const card=due[0]||newCards[0];
- useEffect(()=>setRevealed(false),[card?.id]);
- const future=unlocked.filter(item=>{const state=readCardReview(cardReview[item.id]);return state&&Date.parse(state.dueAt)>now}).length;
+ const card=(selectedId&&[...due,...newCards,...unanswered].find(item=>item.id===selectedId))||due[0]||newCards[0]||unanswered[0];
+ const nextNew=newCards.find(item=>item.id!==card?.id);
+ useEffect(()=>setFlipped(false),[card?.id]);
+ const showNew=()=>{if(!nextNew)return;if(card)skip(card.id);setFlipped(false);setSelectedId(nextNew.id)};
+ const rate=(value:Grade)=>{if(!card)return;grade(card.id,value);setFlipped(false);setSelectedId(null)};
  return <main className="review-page flashcard-page">
-  <p className="eyebrow">ПОВТОРЕНИЕ</p><h1>Вспомнить без подсказки</h1>
-  <p className="review-lead">Карточки открываются после отметки темы прочитанной. Сначала ответь мысленно, затем открой ответ и оцени, насколько легко вспомнил.</p>
-  <div className="review-stats"><span>К повторению <strong>{due.length}</strong></span><span>Новые сегодня <strong>{newCards.length}</strong></span><span>Позже <strong>{future}</strong></span></div>
-  {card?<section className="flashcard" key={card.id}>
-   <div className="flashcard-meta"><span>{cardReview[card.id]?'ПОВТОРЕНИЕ':'НОВАЯ КАРТОЧКА'}</span><button onClick={()=>open(card.sectionId)}>Открыть тему ↗</button></div>
-   <h2>{card.question}</h2>
-   {revealed?<><div className="flashcard-answer"><p className="eyebrow">ОТВЕТ</p><p>{card.answer}</p></div><div className="flashcard-grades">{([['again','Не вспомнил'],['hard','С трудом'],['good','Вспомнил'],['easy','Легко']] as const).map(([value,label])=><button key={value} onClick={()=>{grade(card.id,value);setRevealed(false)}}>{label}</button>)}</div></>:<button className="flashcard-reveal" onClick={()=>setRevealed(true)}>Показать ответ</button>}
-  </section>:<div className="review-empty">На сегодня карточек нет. Прочитай следующую тему или возвращайся к повторению позже.</div>}
-  <p className="flashcard-note">Прогресс карты считается по прочитанным темам; повторение ведётся отдельно.</p>
+  <h1 className="flashcard-title">Anki Cards</h1>
+  {card?<>
+   <div className="flashcard-scene" key={card.id}>
+    <div className={flipped?'flashcard-flipper is-flipped':'flashcard-flipper'}>
+     <button className="flashcard-face flashcard-front" type="button" onClick={()=>setFlipped(true)} tabIndex={flipped?-1:0} aria-hidden={flipped}>
+      <span className="flashcard-side">{readCardReview(cardReview[card.id])?.skippedAt?'НЕ ОТВЕТИЛ':'QUESTION'}</span><strong>{card.question}</strong><span className="flashcard-flip-hint">Показать ответ ↗</span>
+     </button>
+     <div className="flashcard-face flashcard-back" aria-hidden={!flipped}>
+      <span className="flashcard-side">ANSWER</span><p>{card.answer}</p><button className="flashcard-source" type="button" onClick={()=>open(card.sectionId)} tabIndex={flipped?0:-1}>Открыть тему ↗</button>
+     </div>
+    </div>
+   </div>
+   {flipped&&<div className="flashcard-grades">{([['again','Не вспомнил'],['hard','С трудом'],['good','Вспомнил'],['easy','Легко']] as const).map(([value,label])=><button key={value} onClick={()=>rate(value)}>{label}</button>)}</div>}
+  </>:<p className="review-empty">На сегодня карточек нет.</p>}
+  <button className="flashcard-next" type="button" onClick={showNew} disabled={!nextNew}>Новая карточка <span aria-hidden="true">→</span></button>
  </main>;
 }
