@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {empty,mergeStudy,readStudy,saveStudy,type StudyState} from './studyState';
 
-type Field='done'|'bookmarks'|'homeworkDone'|'reviewAt'|'personalTemplateUrl'|'lastId';
+type Field='done'|'bookmarks'|'homeworkDone'|'reviewAt'|'personalTemplateUrl'|'lastId'|'cardReview';
 type Value=boolean|string|null;
 type Operation={opId:string;field:Field;itemId:string;value:Value};
 type RecordValue={field:Field;itemId:string;value:Value};
@@ -11,7 +11,7 @@ const linkedKey='sa-sync-linked-v1';
 const syncKeyStorage='sa-sync-key-v1';
 const requestHeaders=()=>({'x-sa-sync-key':localStorage.getItem(syncKeyStorage)||''});
 const listFields=['done','bookmarks','homeworkDone'] as const;
-const recordFields=['reviewAt'] as const;
+const recordFields=['reviewAt','cardReview'] as const;
 const scalarFields=['personalTemplateUrl','lastId'] as const;
 const operation=(field:Field,itemId:string,value:Value):Operation=>({opId:crypto.randomUUID(),field,itemId,value});
 
@@ -45,12 +45,17 @@ function applyOperation(state:StudyState,{field,itemId,value}:RecordValue):Study
   if(typeof value==='string')reviewAt[itemId]=value;else delete reviewAt[itemId];
   return {...state,reviewAt};
  }
+ if(field==='cardReview'){
+  const cardReview={...state.cardReview};
+  if(typeof value==='string')cardReview[itemId]=value;else delete cardReview[itemId];
+  return {...state,cardReview};
+ }
  if(field==='personalTemplateUrl')return {...state,personalTemplateUrl:typeof value==='string'?value:null};
  if(field==='lastId')return {...state,lastId:typeof value==='string'?value:null};
  return state;
 }
 function fromRecords(base:StudyState,records:RecordValue[]):StudyState{
- let next:StudyState={...base,done:[],bookmarks:[],homeworkDone:[],reviewAt:{},personalTemplateUrl:null,lastId:null};
+ let next:StudyState={...base,done:[],bookmarks:[],homeworkDone:[],reviewAt:{},cardReview:{},personalTemplateUrl:null,lastId:null};
  for(const record of records)next=applyOperation(next,record);
  return next;
 }
@@ -100,7 +105,7 @@ export function useStudyStore():[StudyState,Dispatch<SetStateAction<StudyState>>
    if(localStorage.getItem(linkedKey)!=='1'){
     const remote=fromRecords(empty(),server);
     const local=current.current;
-    const hasLocal=local.done.length>0||local.bookmarks.length>0||local.homeworkDone.length>0||Object.keys(local.reviewAt).length>0||Boolean(local.personalTemplateUrl);
+    const hasLocal=local.done.length>0||local.bookmarks.length>0||local.homeworkDone.length>0||Object.keys(local.reviewAt).length>0||Object.keys(local.cardReview).length>0||Boolean(local.personalTemplateUrl);
     if(server.length&&hasLocal&&changes(remote,local).some(op=>op.field!=='lastId')){
      conflict.current=server;
      setStatus('conflict');
